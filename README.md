@@ -23,7 +23,9 @@ still uses the live development guide. Change `VITE_DOCS` when the docs
 move and rebuild. Use URLs without trailing slashes.
 
 The installation tabs use the distribution names from `pyproject.toml`
-and `Cargo.toml` in hashb/vegam and assume both releases are published.
+and `Cargo.toml` in hashb/vegam. Both are published as
+[pyvegam](https://pypi.org/project/pyvegam/) and
+[vegam](https://crates.io/crates/vegam) under Apache 2.0.
 The C++ source and WebAssembly demos have separate links.
 
 ## Hero illustration
