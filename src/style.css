@@ -1,0 +1,161 @@
+@import './theme.css';
+
+:root { scroll-behavior: smooth }
+* { box-sizing: border-box }
+body { margin: 0; color: var(--text); background: var(--bg); line-height: 1.5 }
+h1,h2,h3,p,figure,pre { margin: 0 }
+p { color: var(--muted); text-wrap: pretty }
+a,button { color: inherit; text-decoration: none }
+button { border: none; background: none; font: inherit; padding: 0; cursor: pointer; justify-content: center }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+[hidden],.symbols,[data-theme=light] .sun,[data-theme=dark] .moon { display: none !important }
+:focus-visible { outline: 3px solid var(--vegam); outline-offset: 4px }
+svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none }
+.more svg { width: 16px; height: 16px }
+nav,main > :not(.hero),footer { width: min(1200px,92%); margin: auto }
+nav,nav a,button,.actions,.button,.license,.toolbar,#languages,footer {
+  display: flex; align-items: center; gap: 8px
+}
+header { border-bottom: 1px solid var(--line) }
+nav { min-height: 68px; gap: 26px; font-size: 14px; font-weight: 500 }
+.brand { color: var(--text); font-size: 26px; letter-spacing: -.045em; font-weight: 730; margin-right: auto }
+a:hover,button:hover { color: var(--vegam) }
+#theme { padding: 8px; margin-right: -8px }
+section { scroll-margin-top: 32px }
+.hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; align-items: center; margin-bottom: clamp(32px,4vw,60px);
+  background: radial-gradient(ellipse at 64% 46%, var(--bg) 5%, transparent 76%),
+              linear-gradient(180deg, var(--panel), var(--tint) 70%, var(--bg));
+}
+.stage,.intro { grid-area: 1 / 1 }
+.stage { position: relative; height: min(49vw,730px); z-index: -2 }
+.intro {
+  position: relative; width: min(44%,550px); margin-left: max(4%,50% - 600px);
+  padding-block: 34px;
+}
+.intro::before {
+  content: ""; position: absolute; z-index: -1; inset: -22% -17% -22% -36%; pointer-events: none;
+  background: color-mix(in srgb,var(--bg) 65%,transparent);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  mask-image: radial-gradient(ellipse 50% 49% at 50% 50%, black 45%, transparent 100%);
+}
+h1 { font-size: clamp(36px,4.05vw,52px); font-weight: 680; letter-spacing: -.045em; line-height: 1.12; text-wrap: balance }
+.intro > p:first-of-type { max-width: min(36vw,39ch); font-size: clamp(16px,1.4vw,18px); margin-top: 18px; line-height: 1.58 }
+.actions { gap: 12px; margin: 28px 0 18px }
+.button {
+  min-height: 46px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); font-size: 15px; font-weight: 550; justify-content: center
+}
+.button:hover { background: var(--soft); color: var(--text) }
+.primary { color: var(--on-brand); border-color: var(--vegam); background: var(--vegam); gap: 14px }
+.primary:hover { background: var(--vegam); color: var(--on-brand); filter: brightness(.93) }
+.license { font-size: 14px }
+.license svg { width: 17px; height: 17px }
+.card { overflow: hidden; border: 1px solid var(--line); border-radius: 15px; box-shadow: var(--shadow); background: var(--surface) }
+canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+#poster { position: absolute; height: 100%; width: auto; left: calc(50% + min(19.5vw,285px)); transform: translateX(-50%) }
+#toggle,#copy { height: 36px; min-width: 36px; border-radius: 6px }
+#toggle:hover,#copy:hover { background: var(--soft); color: var(--vegam) }
+#toggle { position: absolute; bottom: 4%; right: max(2%,50% - 692px); color: var(--vegam); background: var(--tint); border-radius: 50% }
+#toggle svg { width: 16px; height: 16px }
+
+.cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px }
+article,#applications .card { padding: 22px }
+article h2,#applications h3 { font-size: clamp(20px,1.75vw,23px); line-height: 1.3; letter-spacing: -.03em; font-weight: 650 }
+article p,#applications p { font-size: 15px; line-height: 1.58; margin-top: 10px }
+.plot { display: block; width: 112px; height: auto; color: var(--series-vegam); margin: 0 0 16px; stroke-width: 2.2 }
+.axis,.ghost { stroke: var(--muted); stroke-width: 1; opacity: .55 }
+.ghost { stroke-dasharray: 3 4; opacity: .75 }
+.plot circle { fill: var(--surface) }
+#features { margin-bottom: clamp(48px,5vw,72px) }
+.split,#applications { padding-block: clamp(48px,5vw,72px) }
+.split h2,#applications h2 { font-size: clamp(30px,3vw,38px); font-weight: 680; letter-spacing: -.04em; line-height: 1.16; margin-bottom: 14px }
+.split p { font-size: 17px; line-height: 1.55 }
+.more { display: inline-flex; align-items: center; color: var(--vegam); font-size: 15px; font-weight: 550; gap: 7px; margin: 20px 20px 0 0 }
+.more:hover { text-decoration: underline; text-underline-offset: 4px }
+.split { display: grid; grid-template-columns: 40% 50%; justify-content: space-between; border-top: 1px solid var(--line) }
+.samples { min-width: 0; align-self: start; padding: 0 20px 16px }
+.toolbar { justify-content: space-between }
+#languages { gap: 24px; font-size: 15px; font-weight: 550 }
+#languages button { padding: 14px 0; border-bottom: 2px solid transparent }
+#languages button[aria-pressed=true] { color: var(--vegam); border-color: currentColor }
+#copy { padding: 8px; font-size: 14px }
+pre { overflow: auto; padding: 22px 20px; margin: 0 -20px; background: var(--panel); border-block: 1px solid var(--line); font: 15px/1.55 ui-monospace, monospace }
+.samples .more { margin-top: 15px; font-size: 14px }
+#performance { align-items: center }
+#performance h2 { text-wrap: balance }
+#performance strong { color: var(--text); white-space: nowrap }
+#performance p + p,#timings p { font-size: 14px; margin-top: 10px }
+#timings { padding: 22px; font-variant-numeric: tabular-nums }
+#timings figcaption { font-weight: 650; font-size: 19px; letter-spacing: -.025em }
+#timings p { margin-top: 2px }
+#bars { margin: 20px 0; display: grid; gap: 13px; font-size: 14px }
+#bars div { display: grid; grid-template-columns: 1fr auto; gap: 5px; align-items: center }
+#bars div:first-child { color: var(--vegam); font-weight: 650 }
+#bars div::after {
+  content: ""; grid-column: 1 / -1; height: 7px; border-radius: 6px;
+  background: linear-gradient(to right,var(--bar,var(--muted)) var(--value),var(--soft) var(--value))
+}
+#bars div:first-child { --bar: var(--series-vegam) }
+#bars a { justify-self: start; text-decoration: underline dotted; text-underline-offset: 3px }
+.grid-control,.section-heading { display: flex; justify-content: space-between; align-items: center; gap: 15px }
+.grid-control { border-top: 1px solid var(--line); padding-top: 14px; font-size: 14px; font-weight: 550 }
+#resolution { flex: 1; min-width: 0; margin: 0; cursor: pointer; accent-color: var(--vegam) }
+.grid-control output { min-width: 3ch; text-align: right }
+
+#applications { border-top: 1px solid var(--line) }
+#applications h2,.section-heading .more { margin: 0 }
+.section-heading { margin-bottom: 28px }
+#applications .card { position: relative }
+#applications .card > svg { width: 62px; height: 56px; color: var(--vegam); stroke-width: 2.2; margin-bottom: 12px }
+#applications .wash { fill: var(--tint) }
+#applications .pins { fill: var(--surface) }
+#applications .card:hover,#applications .card:focus-visible { border-color: var(--vegam); color: var(--vegam) }
+#applications .card::after {
+  content: "↗"; position: absolute; right: 21px; top: 18px; color: var(--muted); font-size: 19px
+}
+#applications .card:hover::after { color: var(--vegam) }
+
+footer { gap: 28px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); padding: 30px 0 }
+footer .brand { margin-right: 0 }
+footer span { margin-right: auto }
+@media (max-width:960px) {
+  .cards { gap: 14px }
+  article,#applications .card { padding: 16px }
+  .button { padding: 0 14px; font-size: 14px }
+  .actions { gap: 10px }
+}
+@media (max-width:820px) {
+  nav { min-height: 58px; gap: 16px }
+  main > :not(.hero),.intro { max-width: 540px }
+  .split,.cards { grid-template-columns: 1fr; gap: 24px }
+  .hero { display: block }
+  .intro { width: 92%; margin: auto; padding: 38px 0 0 }
+  .stage { height: min(78vw,485px) }
+  #poster { left: 50% }
+  #toggle { right: auto; left: 5% }
+  article,#applications .card { padding: 20px }
+  h1 { font-size: clamp(34px,7.5vw,46px) }
+  .intro > p:first-of-type { margin-top: 14px; max-width: 46ch }
+  .actions { margin: 22px 0 16px }
+  .split p { font-size: 16px }
+  footer { flex-wrap: wrap; gap: 16px }
+}
+@media (max-width:680px) {
+  nav a span { display: none }
+  nav { gap: 22px }
+}
+@media (max-width:500px) {
+  main > :not(.hero),.intro,nav,footer { width: 90% }
+  .button { padding: 0 12px; gap: 7px }
+  .license { font-size: 13px }
+  footer { justify-content: space-between }
+  footer span { width: 55%; text-align: right; margin-right: 0 }
+}
+@media (max-width:365px) {
+  h1 { font-size: clamp(30px,9.3vw,34px) }
+  .button { padding: 0 8px; gap: 5px; font-size: 13px }
+  nav { gap: 16px }
+}
+@media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto } }
