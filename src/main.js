@@ -1,3 +1,5 @@
+import './benchmark.js'
+
 const $ = (selector) => document.querySelector(selector)
 const samples = [
   ['Python', 'pip install pyvegam', 'PyPI', 'https://pypi.org/project/pyvegam/'],

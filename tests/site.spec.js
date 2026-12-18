@@ -88,3 +88,25 @@ test('theme follows the system and remembers a manual override', async ({ page }
   await expect(root).toHaveAttribute('data-theme', 'light')
   await expect(page.locator('#theme')).toHaveAccessibleName('Switch to dark theme')
 })
+
+test('the benchmark updates both median times and speedups for the chosen grid', async ({ page }) => {
+  await page.goto('/')
+  const grid = page.getByRole('slider', { name: 'Grid points' })
+  await expect(grid).toHaveAttribute('aria-valuetext', '321 grid points')
+  await expect(page.locator('#bars span')).toHaveText(['0.222 ms', '0.332 ms', '0.479 ms', '3.230 ms'])
+  await expect(page.locator('#performance strong')).toHaveText(['2.16× faster', '14.57× faster'])
+  await grid.press('End')
+  await expect(page.locator('#points')).toHaveText('801')
+  await expect(page.locator('#timings output')).toHaveText('801')
+  await expect(page.locator('#bars span')).toHaveText(['0.433 ms', '0.687 ms', '0.885 ms', '6.997 ms'])
+  await expect(page.locator('#performance strong')).toHaveText(['2.05× faster', '16.17× faster'])
+})
+
+test('application cards link to six distinct Vegam demos', async ({ page }) => {
+  await page.goto('/')
+  const cards = page.locator('#applications .card')
+  await expect(cards).toHaveCount(6)
+  const links = await cards.evaluateAll((items) => items.map((item) => item.href))
+  expect(new Set(links).size).toBe(6)
+  for (const link of links) expect(link).toMatch(/^https:\/\/demos\.vegam\.fyi\/[a-z-]+\/$/)
+})

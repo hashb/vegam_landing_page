@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Vegam is an open-source library for jerk-limited, time-optimal path parameterization. Plan robot trajectories in C++, Python and Rust.">
-  <title>Vegam — Jerk-limited motion planning for robots</title>
+  <meta name="description" content="Plan time-optimal robot trajectories with joint, tool, torque and jerk limits. Compare Vegam with TOPPRA and explore open-source robotics applications.">
+  <title>Vegam — Time-optimal motion planning for robots</title>
   <script src="/theme.js"></script>
   <link rel="icon" type="image/svg+xml" href="/vegam.svg">
   <link rel="stylesheet" href="./src/style.css">
@@ -49,8 +49,8 @@
   <main>
     <section class="hero">
       <div class="intro">
-        <h1>Jerk-limited motion planning for robots</h1>
-        <p>Vegam turns a planned path into a time-optimal trajectory within your robot’s velocity, acceleration, and jerk limits.</p>
+        <h1>Time-optimal motion planning for robots</h1>
+        <p>Vegam optimizes travel time along your path within joint, tool, and torque limits. Control jerk at each joint or at the tool tip.</p>
         <div class="actions">
           <a class="button primary" href="#start">Get started <svg><use href="#arrow"/></svg></a>
           <a class="button" href="https://demos.vegam.fyi/palletizing/"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8Z"/></svg>Try palletizing</a>
@@ -63,24 +63,15 @@
         <button hidden id="toggle" aria-label="Pause animation"><svg aria-hidden="true"><use href="#pause"/></svg></button>
       </figure>
     </section>
-    <section id="features" aria-label="Features">
+    <section id="features" class="cards" aria-label="Motion constraints">
       <article class="card">
         <svg class="plot" viewBox="0 0 114 55" aria-hidden="true">
           <path class="axis" d="M4 2v47h107M4 8h104" />
           <path class="ghost" d="M5 49Q55-22 107 49"/>
           <path d="M5 49C22 49 22 8 41 8h31c18 0 18 41 35 41"/>
         </svg>
-        <h2>Time-optimal motion</h2>
-        <p>Minimize travel time along a fixed path. Vegam speeds up where it can and slows down where constraints require it.</p>
-      </article>
-      <article class="card">
-        <svg class="plot" viewBox="0 0 114 55" aria-hidden="true">
-          <path class="axis" d="M4 2v50M4 27h107"/>
-          <path class="ghost" d="M5 27h9V6h29v21h24v21h29V27h12"/>
-          <path d="M5 27C19 27 16 6 30 6S42 27 55 27 68 48 81 48 93 27 108 27"/>
-        </svg>
-        <h2>Jerk limits</h2>
-        <p>Limit how quickly acceleration changes at each joint or at the tool tip. Add torque and torque rate limits for heavy payloads.</p>
+        <h2>Joint limits</h2>
+        <p>Set velocity, acceleration, and jerk limits for each joint. Vary them along the path to slow down near a fixture or speed up in free space.</p>
       </article>
       <article class="card">
         <svg class="plot" viewBox="0 0 114 55" aria-hidden="true">
@@ -88,14 +79,42 @@
           <path d="M6 47C19 47 19 9 36 9s19 27 39 27c17 0 12-29 32-29"/>
           <circle cx="6" cy="47" r="3.4"/><circle cx="36" cy="9" r="3.4"/><circle cx="75" cy="36" r="3.4"/><circle cx="107" cy="7" r="3.4"/>
         </svg>
-        <h2>Path preservation</h2>
-        <p>Keep the geometry of your planned motion. Vegam changes the timing along the path so the tool follows the same curve.</p>
+        <h2>Tool limits</h2>
+        <p>Limit tool speed, acceleration, and jerk in Cartesian space. Set a cap along one axis or on the magnitude across several axes.</p>
       </article>
+      <article class="card">
+        <svg class="plot" viewBox="0 0 114 55" aria-hidden="true">
+          <path class="axis" d="M4 2v50M4 27h107"/>
+          <path class="ghost" d="M5 27h9V6h29v21h24v21h29V27h12"/>
+          <path d="M5 27C19 27 16 6 30 6S42 27 55 27 68 48 81 48 93 27 108 27"/>
+        </svg>
+        <h2>Torque limits</h2>
+        <p>Use inverse dynamics to limit joint torque and torque rate. Account for gravity, friction, and the payload the arm carries.</p>
+      </article>
+    </section>
+    <section id="performance" class="split">
+      <div>
+        <h2>Faster than TOPPRA on UR5e paths</h2>
+        <p>At <span id="points">321</span> grid points, Vegam computed trajectories <strong id="cpp-ratio">2.16× faster</strong> than TOPPRA C++ and <strong id="python-ratio">14.57× faster</strong> than TOPPRA Python.</p>
+        <p>All four implementations used second-order TOPPRA with constant-acceleration output on the same three UR5e moves. Motion durations agreed within 0.34 µs.</p>
+        <a class="more" href="https://demos.vegam.fyi/benchmarks/#speed">Explore benchmarks <svg><use href="#external"/></svg></a>
+      </div>
+      <figure id="timings" class="card" hidden>
+        <figcaption>Median compute time</figcaption>
+        <p>60 runs on an Apple M4 Max · Lower is faster</p>
+        <div id="bars"></div>
+        <div class="grid-control">
+          <label for="resolution">Grid points</label>
+          <input id="resolution" type="range" min="0" max="6" value="3">
+          <output for="resolution">321</output>
+        </div>
+      </figure>
     </section>
     <section id="start" class="split">
       <div>
         <h2>Get started</h2>
         <p>Install Vegam for Python or Rust, or build the C++17 library from source. Every feature is free for commercial and personal use.</p>
+        <a class="more" href="%VITE_DOCS%/guide/constraints.html">Constraint guide <svg><use href="#external"/></svg></a>
         <a class="more" href="%VITE_REPO%">C++ source <svg><use href="#external"/></svg></a>
       </div>
       <div class="samples card">
@@ -113,6 +132,65 @@
         <p>Use Vegam in a ROS 2 Jazzy planning pipeline. The MoveIt adapter blends corners, checks the path for collisions, and samples the trajectory at your controller’s update rate.</p>
         <a class="more" href="https://moveit.vegam.fyi/">Install the adapter <svg><use href="#external"/></svg></a>
         <a class="more" href="https://github.com/hashb/vegam_moveit">Source code <svg><use href="#external"/></svg></a>
+      </div>
+    </section>
+    <section id="applications">
+      <div class="section-heading">
+        <h2>Applications</h2>
+        <a class="more" href="https://demos.vegam.fyi/">All demos <svg><use href="#external"/></svg></a>
+      </div>
+      <div class="cards">
+        <a class="card" href="https://demos.vegam.fyi/palletizing/">
+          <svg viewBox="0 0 64 56" aria-hidden="true">
+            <path class="wash" d="M6 27h24v17H6zM34 27h24v17H34zM20 4h24v17H20z"/>
+            <path d="M29 4v7h6V4M15 27v7h6v-7m22 0v7h6v-7M4 49h56M9 49v4m23-4v4m23-4v4"/>
+          </svg>
+          <h3>Palletizing</h3>
+          <p>Adjust the case weight and see when joint torque or suction grip limits how fast the arm can stack.</p>
+        </a>
+        <a class="card" href="https://demos.vegam.fyi/arc-welding/">
+          <svg viewBox="0 0 64 56" aria-hidden="true">
+            <path class="wash" d="m45 3 11 11-16 16-11-11z"/>
+            <path d="m31 21-7 7 7 7 7-7m-11 4-5 5M5 44h54v7H5zM17 33l-4-9m-1 14-8-3m23 5 8-2M43 11l5 5m-10 0 5 5"/>
+          </svg>
+          <h3>Arc welding</h3>
+          <p>Limit travel speed along a seam while the torch weaves across it. See how the weave changes the tool’s total speed.</p>
+        </a>
+        <a class="card" href="https://demos.vegam.fyi/inspection/">
+          <svg viewBox="0 0 64 56" aria-hidden="true">
+            <path class="wash" d="M18 6h28v14H18zM25 20h14v7H25z"/>
+            <path d="M32 2v4M12 45h40v7H12zM22 45v-4h10v4m5 0v-3h5v3M4 14h8m40 0h9l-4-4m4 4-4 4"/>
+            <path stroke-dasharray="3 4" d="M25 30 11 41m28-11 14 11"/>
+          </svg>
+          <h3>Fly-by inspection</h3>
+          <p>Keep circuit board images sharp as the camera moves and turns. Limit how far the image travels across the sensor during exposure.</p>
+        </a>
+        <a class="card" href="https://demos.vegam.fyi/hole-drilling/">
+          <svg viewBox="0 0 64 56" aria-hidden="true">
+            <path class="wash" d="M19 3h26v14l-7 6H26l-7-6zM5 45h54v7H5z"/>
+            <path d="M28 23v14l4 4 4-4V23m-8 8 8-5m-8 11 8-5M19 12h26M10 16v18l-5-5m5 5 5-5M48 9q12 4 5 12l-1-6m1 6 6-2"/>
+          </svg>
+          <h3>Aircraft drilling</h3>
+          <p>Control the drill’s feed along its axis as it follows a curved fuselage. Account for the extra joint torque from drill thrust.</p>
+        </a>
+        <a class="card" href="https://demos.vegam.fyi/spray-painting/">
+          <svg viewBox="0 0 64 56" aria-hidden="true">
+            <path class="wash" d="M8 13h19v13H8zM12 26h9l-4 21H8zM11 4h13v9H11z"/>
+            <path d="M27 17h5v5h-5M58 4v46M4 16v7"/>
+            <path stroke-dasharray="2 4" d="m37 17 16-9m-16 12h17m-17 3 16 9"/>
+          </svg>
+          <h3>Spray painting</h3>
+          <p>Set the spray speed and pass spacing on a curved car door. Inspect the coating for thin spots and excess buildup.</p>
+        </a>
+        <a class="card" href="https://demos.vegam.fyi/two-robot-sync/">
+          <svg viewBox="0 0 64 56" aria-hidden="true">
+            <path class="wash" d="M18 32h28v7H18z"/>
+            <path d="M3 51h16m26 0h16M11 51 6 28 18 10l9 9v9m26 23 5-23-12-18-9 9v9M23 28h8m2 0h8"/>
+            <g class="pins"><circle cx="6" cy="28" r="4"/><circle cx="18" cy="10" r="4"/><circle cx="58" cy="28" r="4"/><circle cx="46" cy="10" r="4"/></g>
+          </svg>
+          <h3>Dual-arm handling</h3>
+          <p>Carry a rigid panel with two robots. Compare independent timing with a single plan that coordinates all twelve joints.</p>
+        </a>
       </div>
     </section>
   </main>

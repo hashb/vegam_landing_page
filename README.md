@@ -64,3 +64,12 @@ Set `CHROMIUM_PATH` to use an existing Chromium executable.
   icons. These are local copies under
   the [MIT license](public/VEGAM-DEMOS-LICENSE.txt). The theme defaults to the
   system preference and remembers manual overrides on this origin.
+
+## Benchmark data
+
+[The comparison](src/benchmark.js) uses the published
+[UR5e timings](https://demos.vegam.fyi/benchmarks/ur5e/results/m4-max/scaling.csv).
+For each grid size, use the median `compute_ms` for `output=constant` and
+`case=all`. Divide each baseline's unrounded time by Vegam's before rounding
+the speedup. The measurements cover second-order path timing through position
+sampling. They do not measure robot travel time or the cost of jerk constraints.
