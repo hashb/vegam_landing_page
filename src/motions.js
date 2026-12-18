@@ -49,9 +49,14 @@ function vacuumHead(tool) {
   cylinder(tool, steel, 0.044, 0.067, 0.29, -0.259, 0.08)
 }
 
+// Centres of the pallet and conveyor in mm, relative to the robot base.
+// The floor shader reads these to place its contact shadows.
+export const palletCenter = { x: -100, z: 600 }
+export const conveyorCenter = { x: -640, z: -710 }
+
 // EPAL 1 dimensions in mm. The three cross boards support five deck boards.
 function pallet(parent) {
-  const frame = group(parent, origin.x - 100 * mm, 0, origin.z + 600 * mm)
+  const frame = group(parent, origin.x + palletCenter.x * mm, 0, origin.z + palletCenter.z * mm)
   frame.name = 'EPAL 1'
   frame.scale.setScalar(mm)
   function board(material, w, h, d, x, y, z) {
@@ -67,12 +72,12 @@ function pallet(parent) {
     board(wood, 1200, 22, Math.abs(z) === 163.75 ? 100 : 145, 0, 133, z)
 }
 
-const beltX = -640,
+const beltX = conveyorCenter.x,
   beltY = 440,
   pickupZ = -225,
   pitch = 320
 function conveyor(parent) {
-  const frame = group(parent, origin.x + beltX * mm, 0, origin.z - 710 * mm)
+  const frame = group(parent, origin.x + beltX * mm, 0, origin.z + conveyorCenter.z * mm)
   frame.scale.setScalar(mm)
   for (const x of [-217, 217]) {
     for (const z of [-526, 526]) {

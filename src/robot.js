@@ -35,7 +35,7 @@ export function cylinder(parent, mat, radius, h, x, y, z, top = radius, sides = 
 
 // COBOTTA PRO 900, in metres. Link frames and axes from cobotta_pro_900.urdf.
 // The Z-up model sits inside a Y-up illustration, with the tool facing down.
-const scale = 4.74
+export const scale = 4.74
 export const mm = scale / 1000
 export const origin = { x: 1.26, z: -0.18 }
 const origins = [

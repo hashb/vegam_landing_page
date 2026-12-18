@@ -18,18 +18,26 @@ for (const [name, code, registry, url] of samples) {
 }
 $('#languages button').click()
 const copy = $('#copy')
+const copyStatus = $('#copy-status')
 const icon = copy.innerHTML
 let reset
 copy.onclick = async () => {
+  let status
   try {
     await navigator.clipboard.writeText($('code').textContent)
-    copy.textContent = 'Copied'
+    status = 'Copied'
   } catch {
     window.getSelection().selectAllChildren($('code'))
-    copy.textContent = 'Selected'
+    status = 'Selected'
   }
+  copy.textContent = status
+  // Screen readers keep the button's label, so announce the result separately.
+  copyStatus.textContent = status === 'Copied' ? 'Copied to clipboard' : 'Code selected'
   clearTimeout(reset)
-  reset = setTimeout(() => (copy.innerHTML = icon), 1600)
+  reset = setTimeout(() => {
+    copy.innerHTML = icon
+    copyStatus.textContent = ''
+  }, 1600)
 }
 
 const canvas = $('canvas')

@@ -6,6 +6,18 @@ const patched = [0.116229, 0.140521, 0.2108545, 0.3324375, 0.43575, 0.5670205, 0
 const cpp = [0.232625, 0.266479, 0.33875, 0.4789375, 0.601813, 0.749354, 0.8854585]
 const python = [1.0458125, 1.362583, 1.9834995, 3.2298955, 4.5112915, 5.791083, 6.996979]
 
+// The patched build replaces repeated dense factorizations in the spline fit
+// with one tridiagonal solve and samples with Horner's method.
+const patch = 'https://github.com/hashb/toppra/pull/5'
+function label(name) {
+  if (!name.includes('patched')) return name
+  const link = document.createElement('a')
+  link.href = patch
+  link.textContent = name
+  link.title = 'TOPPRA C++ with a faster spline fit and sampling'
+  return link
+}
+
 const slider = document.querySelector('#resolution')
 const bars = document.querySelector('#bars')
 const rows = [
@@ -16,7 +28,7 @@ const rows = [
 ].map(([name, times]) => {
   const row = document.createElement('div')
   const value = document.createElement('span')
-  row.append(name, value)
+  row.append(label(name), value)
   bars.append(row)
   return { row, value, times }
 })

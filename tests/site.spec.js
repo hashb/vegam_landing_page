@@ -62,6 +62,7 @@ test('mobile navigation and install examples', async ({ page, context }) => {
     await expect(page.locator('code')).toContainText(command)
     await page.locator('#copy').click()
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain(command)
+    await expect(page.locator('#copy-status')).toHaveText('Copied to clipboard')
     await expect(page.locator('#guide')).toContainText(registry)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
   }
@@ -71,10 +72,16 @@ test('the static palletizer remains usable without WebGL', async ({ page }) => {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null
   })
+  const models = []
+  page.on('request', (request) => {
+    if (request.url().endsWith('.glb')) models.push(request.url())
+  })
   await page.goto('/')
   await expect(page.locator('#toggle')).toBeHidden()
   await expect(page.locator('#poster')).toBeVisible()
   await expect.poll(() => page.locator('#poster').evaluate((p) => p.naturalWidth)).toBeGreaterThan(0)
+  await page.waitForLoadState('networkidle')
+  expect(models).toEqual([])
 })
 
 test('theme follows the system and remembers a manual override', async ({ page }) => {
@@ -95,6 +102,9 @@ test('the benchmark updates both median times and speedups for the chosen grid',
   await expect(grid).toHaveAttribute('aria-valuetext', '321 grid points')
   await expect(page.locator('#bars span')).toHaveText(['0.222 ms', '0.332 ms', '0.479 ms', '3.230 ms'])
   await expect(page.locator('#performance strong')).toHaveText(['2.16× faster', '14.57× faster'])
+  await expect(page.getByRole('link', { name: 'TOPPRA C++ (patched)' })).toHaveAttribute(
+    'href', 'https://github.com/hashb/toppra/pull/5',
+  )
   await grid.press('End')
   await expect(page.locator('#points')).toHaveText('801')
   await expect(page.locator('#timings output')).toHaveText('801')

@@ -1,14 +1,15 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import * as T from 'three'
-import { group, robot, mm, origin } from './robot.js'
+import { group, robot, mm, origin, scale } from './robot.js'
 import { floor, pixels } from './ink.js'
-import { palletize, pedestalHeight } from './motions.js'
+import { palletize, pedestalHeight, palletCenter, conveyorCenter } from './motions.js'
 
 export async function createScene(canvas) {
-  const model = await new GLTFLoader().loadAsync(import.meta.env.BASE_URL + 'cobotta/arm.glb')
+  // Create the renderer first so the model isn't downloaded without WebGL.
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
+  const model = await new GLTFLoader().loadAsync(import.meta.env.BASE_URL + 'cobotta/arm.glb')
   const world = new T.Scene()
-  const ground = floor()
+  const ground = floor({ origin, scale, pallet: palletCenter, conveyor: conveyorCenter })
   world.add(ground.mesh)
   const arm = robot(world, model.scene)
   arm.elevate(pedestalHeight)

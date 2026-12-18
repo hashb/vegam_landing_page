@@ -7,6 +7,7 @@ h1,h2,h3,p,figure,pre { margin: 0 }
 p { color: var(--muted); text-wrap: pretty }
 a,button { color: inherit; text-decoration: none }
 button { border: none; background: none; font: inherit; padding: 0; cursor: pointer; justify-content: center }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 [hidden],.symbols,[data-theme=light] .sun,[data-theme=dark] .moon { display: none !important }
 :focus-visible { outline: 3px solid var(--vegam); outline-offset: 4px }
 svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none }
@@ -97,6 +98,7 @@ pre { overflow: auto; padding: 22px 20px; margin: 0 -20px; background: var(--pan
   background: linear-gradient(to right,var(--bar,var(--muted)) var(--value),var(--soft) var(--value))
 }
 #bars div:first-child { --bar: var(--series-vegam) }
+#bars a { justify-self: start; text-decoration: underline dotted; text-underline-offset: 3px }
 .grid-control,.section-heading { display: flex; justify-content: space-between; align-items: center; gap: 15px }
 .grid-control { border-top: 1px solid var(--line); padding-top: 14px; font-size: 14px; font-weight: 550 }
 #resolution { flex: 1; min-width: 0; margin: 0; cursor: pointer; accent-color: var(--vegam) }

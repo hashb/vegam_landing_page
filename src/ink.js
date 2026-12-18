@@ -71,10 +71,20 @@ export function paint(color, contrast = 0.24, detail = 1) {
 
 // A transparent floor lets the site's theme show through both the live
 // canvas and the static WebGL fallback, even when playback is paused.
-export function floor() {
+// The layout places the shadows: the robot base in world units, the scene
+// scale, and the pallet and conveyor centres in mm relative to the base.
+export function floor({ origin, scale, pallet, conveyor }) {
   const block = { value: new T.Vector3() }
+  // The plane is rotated onto the ground, so its local y is world -z.
+  const local = (x, z) => ({ value: new T.Vector2(x, -z) })
   const material = new T.ShaderMaterial({
-    uniforms: { block },
+    uniforms: {
+      block,
+      base: local(origin.x, origin.z),
+      scale: { value: scale },
+      deckCenter: local(pallet.x / 1000, pallet.z / 1000),
+      beltCenter: local(conveyor.x / 1000, conveyor.z / 1000),
+    },
     vertexShader: `
       varying vec2 p;
       varying vec3 screen;
@@ -88,6 +98,8 @@ export function floor() {
       varying vec2 p;
       varying vec3 screen;
       uniform vec3 block;
+      uniform vec2 base, deckCenter, beltCenter;
+      uniform float scale;
       float shadow(vec2 offset, vec2 size) {
         vec2 v = offset / size;
         return exp(-dot(v,v));
@@ -96,12 +108,12 @@ export function floor() {
         vec2 g = p * 1.05;
         vec2 lines = abs(fract(g - .5) - .5) / fwidth(g);
         float grid = 1. - smoothstep(0., 1.45, min(lines.x,lines.y));
-        vec2 b = p - vec2(1.26,.18);
+        vec2 b = p - base;
         float shade = .76*shadow(b,vec2(.65)) + .18*shadow(b-vec2(.31,.12),vec2(.98,.46));
         // World-space contact shadows at the foot, pallet runners and belt legs.
-        vec2 m = b/4.74;
-        vec2 deck = max(abs(m-vec2(-.1,-.6))-vec2(.59,.39),0.);
-        vec2 belt = abs(m-vec2(-.64,.71));
+        vec2 m = b/scale;
+        vec2 deck = max(abs(m-deckCenter)-vec2(.59,.39),0.);
+        vec2 belt = abs(m-beltCenter);
         shade += .37*shadow(deck,vec2(.05))
                + .12*shadow(deck,vec2(.14))
                + .21*shadow(max(belt-vec2(.17,.58),0.),vec2(.13))
