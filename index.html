@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Vegam is an open-source library for jerk-limited, time-optimal path parameterization. Plan robot trajectories in C++, Python and Rust.">
+  <title>Vegam — Jerk-limited motion planning for robots</title>
+  <script src="/theme.js"></script>
+  <link rel="icon" type="image/svg+xml" href="/vegam.svg">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" class="symbols" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="arm" viewBox="0 0 24 24">
+      <path d="M3 21h11M5 21v-3h7v3M7 18 4 8m7 10L8 8M9 5h8v4H9m8-2h3v5m-2 3v-3h4v3"/>
+      <circle cx="6.5" cy="6.5" r="3"/>
+    </symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.6" d="M8 4v16M16 4v16"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8Z"/></symbol>
+  </svg>
+  <header>
+    <nav aria-label="Main">
+      <a href="./" class="brand" aria-label="Vegam home">vegam</a>
+      <a href="https://demos.vegam.fyi/" aria-label="Demos">
+        <svg aria-hidden="true"><use href="#arm"/></svg>
+        <span>Demos</span>
+      </a>
+      <a href="https://demos.vegam.fyi/benchmarks/" aria-label="Benchmarks">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>
+        <span>Benchmarks</span>
+      </a>
+      <a href="%VITE_DOCS%/" aria-label="Documentation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg>
+        <span>Documentation</span>
+      </a>
+      <a href="%VITE_REPO%" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 22v-3.5c-4.5 1.5-5-2-7-2.5M15 22v-3.5c0-1-.2-1.8-.8-2.3 3.8-.4 6.8-1.9 6.8-6.6 0-1.4-.5-2.5-1.4-3.5.2-1 .2-2.3-.3-3.6-1.5 0-3 .8-4 1.5a14 14 0 0 0-6.6 0c-1-.7-2.5-1.5-4-1.5-.5 1.3-.5 2.6-.3 3.6A5 5 0 0 0 3 9.6c0 4.7 3 6.2 6.8 6.6-.6.5-.8 1.3-.8 2.3"/></svg>
+        <span>GitHub</span>
+      </a>
+      <button id="theme" aria-label="Change theme">
+        <svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        <svg viewBox="0 0 24 24" class="moon"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg>
+      </button>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="intro">
+        <h1>Jerk-limited motion planning for robots</h1>
+        <p>Vegam turns a planned path into a time-optimal trajectory within your robot’s velocity, acceleration, and jerk limits.</p>
+        <div class="actions">
+          <a class="button primary" href="#start">Get started <svg><use href="#arrow"/></svg></a>
+          <a class="button" href="https://demos.vegam.fyi/palletizing/"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8Z"/></svg>Try palletizing</a>
+        </div>
+        <p class="license"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 21.3a10 10 0 1 1 7.6 0l-2.5-6.2a3.35 3.35 0 1 0-2.6 0Z"/></svg> Fully open source <span>·</span> Apache 2.0</p>
+      </div>
+      <figure class="stage">
+        <img id="poster" src="/cobotta/palletizing.webp" alt="COBOTTA PRO 900 stacking cartons on a pallet">
+        <canvas hidden role="img" aria-label="COBOTTA PRO 900 stacking cartons on a pallet"></canvas>
+        <button hidden id="toggle" aria-label="Pause animation"><svg aria-hidden="true"><use href="#pause"/></svg></button>
+      </figure>
+    </section>
+    <section id="features" aria-label="Features">
+      <article class="card">
+        <svg class="plot" viewBox="0 0 114 55" aria-hidden="true">
+          <path class="axis" d="M4 2v47h107M4 8h104" />
+          <path class="ghost" d="M5 49Q55-22 107 49"/>
+          <path d="M5 49C22 49 22 8 41 8h31c18 0 18 41 35 41"/>
+        </svg>
+        <h2>Time-optimal motion</h2>
+        <p>Minimize travel time along a fixed path. Vegam speeds up where it can and slows down where constraints require it.</p>
+      </article>
+      <article class="card">
+        <svg class="plot" viewBox="0 0 114 55" aria-hidden="true">
+          <path class="axis" d="M4 2v50M4 27h107"/>
+          <path class="ghost" d="M5 27h9V6h29v21h24v21h29V27h12"/>
+          <path d="M5 27C19 27 16 6 30 6S42 27 55 27 68 48 81 48 93 27 108 27"/>
+        </svg>
+        <h2>Jerk limits</h2>
+        <p>Limit how quickly acceleration changes at each joint or at the tool tip. Add torque and torque rate limits for heavy payloads.</p>
+      </article>
+      <article class="card">
+        <svg class="plot" viewBox="0 0 114 55" aria-hidden="true">
+          <path class="ghost" d="M6 47 36 9l39 27 32-29"/>
+          <path d="M6 47C19 47 19 9 36 9s19 27 39 27c17 0 12-29 32-29"/>
+          <circle cx="6" cy="47" r="3.4"/><circle cx="36" cy="9" r="3.4"/><circle cx="75" cy="36" r="3.4"/><circle cx="107" cy="7" r="3.4"/>
+        </svg>
+        <h2>Path preservation</h2>
+        <p>Keep the geometry of your planned motion. Vegam changes the timing along the path so the tool follows the same curve.</p>
+      </article>
+    </section>
+    <section id="start" class="split">
+      <div>
+        <h2>Get started</h2>
+        <p>Install Vegam for Python or Rust, or build the C++17 library from source. Every feature is free for commercial and personal use.</p>
+        <a class="more" href="%VITE_REPO%">C++ source <svg><use href="#external"/></svg></a>
+      </div>
+      <div class="samples card">
+        <div class="toolbar">
+          <div id="languages" role="group" aria-label="Installation language"></div>
+          <button id="copy" aria-label="Copy code" title="Copy code"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg></button>
+        </div>
+        <pre tabindex="0"><code></code></pre>
+        <a class="more" id="guide"><span></span><svg><use href="#external"/></svg></a>
+      </div>
+    </section>
+    <section class="split moveit">
+      <h2>MoveIt 2</h2>
+      <div>
+        <p>Use Vegam in a ROS 2 Jazzy planning pipeline. The MoveIt adapter blends corners, checks the path for collisions, and samples the trajectory at your controller’s update rate.</p>
+        <a class="more" href="https://moveit.vegam.fyi/">Install the adapter <svg><use href="#external"/></svg></a>
+        <a class="more" href="https://github.com/hashb/vegam_moveit">Source code <svg><use href="#external"/></svg></a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <a class="brand" href="./">vegam</a>
+    <span>Apache 2.0</span>
+    <a href="%VITE_REPO%">GitHub</a>
+    <a href="https://github.com/hashb/vegam-demos">Demo source</a>
+    <a href="%VITE_REPO%/issues">Issues</a>
+  </footer>
+</body>
+</html>

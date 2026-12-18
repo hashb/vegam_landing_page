@@ -1,0 +1,105 @@
+const $ = (selector) => document.querySelector(selector)
+const samples = [
+  ['Python', 'pip install pyvegam', 'PyPI', 'https://pypi.org/project/pyvegam/'],
+  ['Rust', 'cargo add vegam', 'crates.io', 'https://crates.io/crates/vegam'],
+]
+for (const [name, code, registry, url] of samples) {
+  const button = document.createElement('button')
+  button.textContent = name
+  button.onclick = () => {
+    for (const other of $('#languages').children) other.setAttribute('aria-pressed', other === button)
+    $('code').textContent = code
+    $('#guide').href = url
+    $('#guide span').textContent = 'View on ' + registry
+  }
+  $('#languages').append(button)
+}
+$('#languages button').click()
+const copy = $('#copy')
+const icon = copy.innerHTML
+let reset
+copy.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('code').textContent)
+    copy.textContent = 'Copied'
+  } catch {
+    window.getSelection().selectAllChildren($('code'))
+    copy.textContent = 'Selected'
+  }
+  clearTimeout(reset)
+  reset = setTimeout(() => (copy.innerHTML = icon), 1600)
+}
+
+const canvas = $('canvas')
+const poster = $('#poster')
+const toggle = $('#toggle')
+const motion = matchMedia('(prefers-reduced-motion: reduce)')
+let playing = !motion.matches
+// Track mouse movement across the viewport so there's no jump at the canvas edge.
+let pointerX = 0
+let pointerY = 0
+function centerView() {
+  pointerX = pointerY = 0
+}
+window.addEventListener('pointermove', (event) => {
+  if (event.pointerType !== 'mouse' || motion.matches) return
+  pointerX = (2 * event.clientX) / window.innerWidth - 1
+  pointerY = (2 * event.clientY) / window.innerHeight - 1
+})
+document.documentElement.addEventListener('pointerleave', centerView)
+window.addEventListener('blur', centerView)
+
+let scene,
+  frame,
+  last,
+  elapsed = 0,
+  visible = true
+function tick(now) {
+  const delta = Math.max(0, Math.min((now - last) / 1000, 0.1))
+  elapsed += delta
+  last = now
+  scene.draw(elapsed, pointerX, pointerY, delta)
+  frame = requestAnimationFrame(tick)
+}
+function updatePlayback() {
+  cancelAnimationFrame(frame)
+  toggle.setAttribute('aria-label', playing ? 'Pause animation' : 'Play animation')
+  $('#toggle use').setAttribute('href', playing ? '#pause' : '#play')
+  if (scene && visible && playing && !document.hidden) {
+    last = performance.now()
+    frame = requestAnimationFrame(tick)
+  }
+}
+toggle.onclick = () => {
+  playing = !playing
+  updatePlayback()
+}
+motion.onchange = () => {
+  centerView()
+  playing = !motion.matches
+  updatePlayback()
+}
+document.addEventListener('visibilitychange', updatePlayback)
+new IntersectionObserver(([entry]) => {
+  visible = entry.isIntersecting
+  updatePlayback()
+}).observe($('.stage'))
+updatePlayback()
+async function init() {
+  const { createScene } = await import('./scene.js')
+  scene = await createScene(canvas)
+  new ResizeObserver(([{ contentRect }]) => {
+    const { width, height } = contentRect
+    const offset = poster.offsetLeft - width / 2
+    scene.resize(width, height, offset)
+    scene.draw(elapsed)
+    poster.style.visibility = 'hidden'
+    canvas.hidden = false
+    toggle.hidden = false
+  }).observe($('.stage'))
+  updatePlayback()
+}
+init().catch((error) => {
+  console.warn('Showing static palletizer.', error)
+  toggle.hidden = true
+})
