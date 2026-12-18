@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/brand/vegam-logo-dark.svg">
+  <img src="public/brand/vegam-logo.svg" alt="vegam" height="56">
+</picture>
+
 # Vegam landing page
 
 The source for [vegam.fyi](https://vegam.fyi/), a static site built with Vite and Three.js.
