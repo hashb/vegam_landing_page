@@ -55,6 +55,14 @@ npm test
 
 Set `CHROMIUM_PATH` to use an existing Chromium executable.
 
+## Deploy
+
+[.github/workflows/pages.yml](.github/workflows/pages.yml) builds the site,
+runs the tests and publishes `dist/` on GitHub Pages on every push to `main`.
+Pull requests only build and test. Set **Settings > Pages > Source** to
+**GitHub Actions**. The custom domain is set on that same page, so the site
+needs no `CNAME` file.
+
 ## Credits
 
 - COBOTTA PRO 900 by DENSO WAVE, converted to binary glTF from the
