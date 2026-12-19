@@ -126,7 +126,8 @@
       <div>
         <h2>Faster than TOPPRA on UR5e paths</h2>
         <p>At <span id="points">321</span> grid points, Vegam computed trajectories <strong id="cpp-ratio">2.16× faster</strong> than TOPPRA C++ and <strong id="python-ratio">14.57× faster</strong> than TOPPRA Python.</p>
-        <p>All four implementations used second-order TOPPRA with constant-acceleration output on the same three UR5e moves. Motion durations agreed within 0.34 µs.</p>
+        <p class="note">All four implementations used second-order TOPPRA with constant-acceleration output on the same three UR5e moves.</p>
+        <p class="note">We skipped Ruckig since we don’t have access to Ruckig Pro with intermediate waypoint support, and the open-source version sends intermediate waypoints to the cloud, which adds latency. Additionally, unlike Vegam, Ruckig reshapes the path instead of timing a fixed one and doesn’t handle tool, torque, or custom constraints.</p>
         <a class="more" href="https://demos.vegam.fyi/benchmarks/#speed">Explore benchmarks <svg><use href="#external"/></svg></a>
       </div>
       <figure id="timings" class="card" hidden>

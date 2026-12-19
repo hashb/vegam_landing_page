@@ -89,6 +89,7 @@ pre { overflow: auto; padding: 22px 20px; margin: 0 -20px; background: var(--pan
 #performance h2 { text-wrap: balance }
 #performance strong { color: var(--text); white-space: nowrap }
 #performance p + p,#timings p { font-size: 14px; margin-top: 10px }
+#performance .note { font-size: 12px }
 #timings { padding: 22px; font-variant-numeric: tabular-nums }
 #timings figcaption { font-weight: 650; font-size: 19px; letter-spacing: -.025em }
 #timings p { margin-top: 2px }
