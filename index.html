@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Plan time-optimal robot trajectories with joint, tool, torque and jerk limits. Compare Vegam with TOPPRA and explore open-source robotics applications.">
-  <title>Vegam — Time-optimal motion planning for robots</title>
+  <meta name="description" content="Time-optimal path parameterization for robots with joint, tool, torque, and custom constraints up to third order. Fast. Smooth. Extensible.">
+  <title>Vegam — Move Fast and Build Things</title>
   <script src="/theme.js"></script>
   <link rel="canonical" href="https://vegam.fyi/">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -78,8 +78,9 @@
   <main>
     <section class="hero">
       <div class="intro">
-        <h1>Time-optimal motion planning for robots</h1>
-        <p>Vegam optimizes travel time along your path within joint, tool, and torque limits. Control jerk at each joint or at the tool tip.</p>
+        <h1>Move fast and build things</h1>
+        <p class="tagline">Time-optimal path parameterization for robots.<br><strong>Fast. Smooth. Extensible.</strong></p>
+        <p class="summary">Joint, tool, and torque limits up to third order.</p>
         <div class="actions">
           <a class="button primary" href="#start">Get started <svg><use href="#arrow"/></svg></a>
           <a class="button" href="https://demos.vegam.fyi/palletizing/"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8Z"/></svg>Try palletizing</a>
@@ -118,7 +119,7 @@
           <path d="M5 27C19 27 16 6 30 6S42 27 55 27 68 48 81 48 93 27 108 27"/>
         </svg>
         <h2>Torque limits</h2>
-        <p>Use inverse dynamics to limit joint torque and torque rate. Account for gravity, friction, and the payload the arm carries.</p>
+        <p>Use inverse dynamics to limit joint torque and torque rate. Account for inertia, gravity, and the payload the arm carries.</p>
       </article>
     </section>
     <section id="performance" class="split">
