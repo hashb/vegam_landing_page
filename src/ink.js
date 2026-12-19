@@ -1,17 +1,15 @@
 import * as T from 'three'
 
-// The dot screen follows the viewport, so adjacent links share one pattern.
+// Smoothly shaded stylized material with soft contact shadows.
 // All shader colors below are in display space.
 export const pixels = { value: 1 }
 // Four carton bases and the vacuum pad cast soft shadows on surfaces below.
 export const footprints = Array.from({ length: 5 }, () => new T.Vector4())
-export function paint(color, contrast = 0.24, detail = 1) {
+export function paint(color, contrast = 0.24) {
   return new T.ShaderMaterial({
     uniforms: {
       base: { value: new T.Color(color).convertLinearToSRGB() },
       contrast: { value: contrast },
-      detail: { value: detail },
-      pixels,
       footprints: { value: footprints },
     },
     vertexShader: `
@@ -44,14 +42,7 @@ export function paint(color, contrast = 0.24, detail = 1) {
         }
         return shade;
       }
-      uniform float contrast, detail, pixels;
-      float halftone(float shade) {
-        float spacing = pixels * detail;
-        vec2 screen = mat2(.8660254,.5,-.5,.8660254)*gl_FragCoord.xy / spacing;
-        float radius = .49*sqrt(shade);
-        float aa = .56 / spacing;
-        return (1.-smoothstep(radius-aa,radius+aa,length(fract(screen)-.5)))*smoothstep(0.,.07,shade);
-      }
+      uniform float contrast;
       void main() {
         vec3 N = normalize(n);
         vec3 L = normalize(vec3(-.56,.86,.54));
@@ -60,7 +51,7 @@ export function paint(color, contrast = 0.24, detail = 1) {
         float edge = 1.-smoothstep(.08,.46,N.z);
         float shade = clamp(.62-.79*light+.24*edge,0.,1.);
         vec3 color = base * (.86+.24*light-.17*edge) + .085*shine;
-        color = mix(color,vec3(.07,.14,.24),contrast*halftone(shade));
+        color = mix(color,vec3(.07,.14,.24),contrast*.75*shade);
         if (world.y < 4. && (vec4(N,0.)*viewMatrix).y > .85)
           color *= 1. - .52*contactShadow();
         gl_FragColor = vec4(color,1.);
