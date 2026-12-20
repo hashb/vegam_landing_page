@@ -40,8 +40,8 @@ const bars = document.querySelector('#bars')
 const rows = [
   ['vegam', 'vegam'],
   ['TOPPRA C++ (patched)', 'patched'],
-  ['TOPPRA Python', 'python'],
   ['TOPPRA C++', 'cpp'],
+  ['TOPPRA Python', 'python'],
 ].map(([name, key]) => {
   const row = document.createElement('div')
   const value = document.createElement('span')
