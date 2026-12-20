@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Time-optimal path parameterization for robots with joint, tool, torque, and custom constraints up to third order. Fast. Smooth. Extensible.">
-  <title>Vegam — Move Fast and Build Things</title>
+  <title>vegam — Move Fast and Build Things</title>
   <script src="/theme.js"></script>
   <link rel="canonical" href="https://vegam.fyi/">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -15,20 +15,20 @@
   <meta name="theme-color" content="#131416" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="vegam">
-  <meta property="og:title" content="Vegam — Time-optimal motion planning for robots">
-  <meta property="og:description" content="Plan time-optimal robot trajectories with joint, tool, torque and jerk limits. Compare Vegam with TOPPRA and explore open-source robotics applications.">
+  <meta property="og:title" content="vegam — Time-optimal path parameterization for robots">
+  <meta property="og:description" content="Time-optimal path parameterization for robots with joint, tool, torque, and custom constraints up to third order. Fast. Smooth. Extensible.">
   <meta property="og:url" content="https://vegam.fyi/">
   <meta property="og:image" content="https://vegam.fyi/brand/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The vegam logo above the words: Time-optimal motion planning for robots">
+  <meta property="og:image:alt" content="The vegam logo above the words: Time-optimal path parameterization for robots. Fast. Smooth. Extensible.">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareSourceCode",
     "name": "vegam",
-    "description": "Plan time-optimal robot trajectories with joint, tool, torque and jerk limits. Compare Vegam with TOPPRA and explore open-source robotics applications.",
+    "description": "Time-optimal path parameterization for robots with joint, tool, torque, and custom constraints up to third order. Fast. Smooth. Extensible.",
     "url": "https://vegam.fyi/",
     "codeRepository": "%VITE_REPO%",
     "programmingLanguage": ["C++", "Python", "Rust", "WebAssembly"],
@@ -52,7 +52,7 @@
   </svg>
   <header>
     <nav aria-label="Main">
-      <a href="./" class="brand" aria-label="Vegam home"><span class="vegam-logo" role="img" aria-label="vegam"></span></a>
+      <a href="./" class="brand" aria-label="vegam home"><span class="vegam-logo" role="img" aria-label="vegam"></span></a>
       <a href="https://demos.vegam.fyi/" aria-label="Demos">
         <svg aria-hidden="true"><use href="#arm"/></svg>
         <span>Demos</span>
@@ -125,14 +125,24 @@
     <section id="performance" class="split">
       <div>
         <h2>Faster than TOPPRA on UR5e paths</h2>
-        <p>At <span id="points">321</span> grid points, Vegam computed trajectories <strong id="cpp-ratio">2.16× faster</strong> than TOPPRA C++ and <strong id="python-ratio">14.57× faster</strong> than TOPPRA Python.</p>
-        <p class="note">All four implementations used second-order TOPPRA with constant-acceleration output on the same three UR5e moves.</p>
-        <p class="note">We skipped Ruckig since we don’t have access to Ruckig Pro with intermediate waypoint support, and the open-source version sends intermediate waypoints to the cloud, which adds latency. Additionally, unlike Vegam, Ruckig reshapes the path instead of timing a fixed one and doesn’t handle tool, torque, or custom constraints.</p>
+        <p>At <span id="points">321</span> grid points, vegam computed trajectories <strong id="cpp-ratio">2.15× faster</strong> than TOPPRA C++ and <strong id="python-ratio">14.83× faster</strong> than TOPPRA Python.</p>
+        <p class="note">All four implementations used second-order TOPPRA with <span id="output-name">constant-acceleration</span> output on the same three UR5e moves.</p>
+        <p class="note">We skipped Ruckig since we don’t have access to Ruckig Pro with intermediate waypoint support, and the open-source version sends intermediate waypoints to the cloud, which adds latency. Additionally, unlike vegam, Ruckig reshapes the path instead of timing a fixed one and doesn’t handle tool, torque, or custom constraints.</p>
         <a class="more" href="https://demos.vegam.fyi/benchmarks/#speed">Explore benchmarks <svg><use href="#external"/></svg></a>
       </div>
       <figure id="timings" class="card" hidden>
-        <figcaption>Median compute time</figcaption>
-        <p>60 runs on an Apple M4 Max · Lower is faster</p>
+        <div class="timings-head">
+          <div>
+            <figcaption>Median compute time</figcaption>
+            <p id="scale-note">60 runs on an Apple M4 Max · vegam v0.0.2 · Lower is faster</p>
+          </div>
+          <label class="output-picker">Parameterizer
+            <select id="output">
+              <option value="constant" selected>Constant acceleration</option>
+              <option value="cubic">Cubic spline</option>
+            </select>
+          </label>
+        </div>
         <div id="bars"></div>
         <div class="grid-control">
           <label for="resolution">Grid points</label>
@@ -144,7 +154,7 @@
     <section id="start" class="split">
       <div>
         <h2>Get started</h2>
-        <p>Install Vegam for Python or Rust, or build the C++17 library from source. Every feature is free for commercial and personal use.</p>
+        <p>Install vegam for Python or Rust, or build the C++17 library from source. Every feature is free for commercial and personal use.</p>
         <a class="more" href="%VITE_DOCS%/guide/constraints.html">Constraint guide <svg><use href="#external"/></svg></a>
         <a class="more" href="%VITE_REPO%">C++ source <svg><use href="#external"/></svg></a>
       </div>
@@ -161,7 +171,7 @@
     <section class="split moveit">
       <h2>MoveIt 2</h2>
       <div>
-        <p>Use Vegam in a ROS 2 Jazzy planning pipeline. The MoveIt adapter blends corners, checks the path for collisions, and samples the trajectory at your controller’s update rate.</p>
+        <p>Use vegam in a MoveIt 2 planning pipeline on ROS 2. The planning response adapter blends corners, checks the path for collisions, and samples the trajectory at your controller’s update rate.</p>
         <a class="more" href="https://moveit.vegam.fyi/">Install the adapter <svg><use href="#external"/></svg></a>
         <a class="more" href="https://github.com/hashb/vegam_moveit">Source code <svg><use href="#external"/></svg></a>
       </div>
@@ -230,8 +240,9 @@
     <a class="brand" href="./"><span class="vegam-logo" role="img" aria-label="vegam"></span></a>
     <span>Apache 2.0 or MIT</span>
     <a href="%VITE_REPO%">GitHub</a>
-    <a href="https://github.com/hashb/vegam-demos">Demo source</a>
+    <a href="https://github.com/hashb/vegam_demos">Demo source</a>
     <a href="%VITE_REPO%/issues">Issues</a>
+    <a href="./brand/vegam-logo-kit.zip" download>Logo kit</a>
   </footer>
 </body>
 </html>

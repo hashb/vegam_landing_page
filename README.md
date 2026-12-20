@@ -3,7 +3,7 @@
   <img src="public/brand/vegam-logo.svg" alt="vegam" height="56">
 </picture>
 
-# Vegam landing page
+# vegam landing page
 
 The source for [vegam.fyi](https://vegam.fyi/), a static site built with Vite and Three.js.
 
@@ -42,5 +42,5 @@ This site is released under the [MIT license](LICENSE). It includes:
   under [Apache 2.0](public/cobotta/LICENSE). See [NOTICE](public/cobotta/NOTICE.txt) for changes.
 - [Three.js](public/THREE-LICENSE.txt), under the MIT license.
 - Theme colors, theme script and navigation icons from
-  [vegam-demos](https://github.com/hashb/vegam-demos), under the
+  [vegam_demos](https://github.com/hashb/vegam_demos), under the
   [MIT license](public/VEGAM-DEMOS-LICENSE.txt).

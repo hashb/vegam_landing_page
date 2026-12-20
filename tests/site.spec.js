@@ -55,7 +55,7 @@ test('mobile navigation and install examples', async ({ page, context }) => {
   await page.getByText('Get started', { exact: true }).first().click()
   await expect(page).toHaveURL(/#start$/)
   for (const [binding, command, registry] of [
-    ['Python', 'pip install pyvegam', 'PyPI'],
+    ['Python', 'uv pip install pyvegam', 'PyPI'],
     ['Rust', 'cargo add vegam', 'crates.io'],
   ]) {
     await page.getByRole('button', { name: binding, exact: true }).click()
@@ -99,20 +99,31 @@ test('theme follows the system and remembers a manual override', async ({ page }
 test('the benchmark updates both median times and speedups for the chosen grid', async ({ page }) => {
   await page.goto('/')
   const grid = page.getByRole('slider', { name: 'Grid points' })
+  const parameterizer = page.getByLabel('Parameterizer')
+  await expect(parameterizer).toHaveValue('constant')
+  await expect(page.locator('#output-name')).toHaveText('constant-acceleration')
   await expect(grid).toHaveAttribute('aria-valuetext', '321 grid points')
-  await expect(page.locator('#bars span')).toHaveText(['0.222 ms', '0.332 ms', '0.479 ms', '3.230 ms'])
-  await expect(page.locator('#performance strong')).toHaveText(['2.16× faster', '14.57× faster'])
+  await expect(page.locator('#bars span')).toHaveText(['0.219 ms', '0.336 ms', '0.471 ms', '3.251 ms'])
+  await expect(page.locator('#performance strong')).toHaveText(['2.15× faster', '14.83× faster'])
   await expect(page.getByRole('link', { name: 'TOPPRA C++ (patched)' })).toHaveAttribute(
     'href', 'https://github.com/hashb/toppra/pull/5',
   )
+  await parameterizer.selectOption('cubic')
+  await expect(page.locator('#output-name')).toHaveText('cubic-spline')
+  await expect(page.locator('#bars span')).toHaveText(['0.297 ms', '0.416 ms', '21.169 ms', '2.915 ms'])
+  await expect(page.locator('#performance strong')).toHaveText(['71.19× faster', '9.80× faster'])
   await grid.press('End')
   await expect(page.locator('#points')).toHaveText('801')
   await expect(page.locator('#timings output')).toHaveText('801')
-  await expect(page.locator('#bars span')).toHaveText(['0.433 ms', '0.687 ms', '0.885 ms', '6.997 ms'])
-  await expect(page.locator('#performance strong')).toHaveText(['2.05× faster', '16.17× faster'])
+  await expect(page.locator('#bars span')).toHaveText(['0.587 ms', '0.842 ms', '289.030 ms', '6.750 ms'])
+  await expect(page.locator('#performance strong')).toHaveText(['492.35× faster', '11.50× faster'])
+  await parameterizer.selectOption('constant')
+  await expect(page.locator('#output-name')).toHaveText('constant-acceleration')
+  await expect(page.locator('#bars span')).toHaveText(['0.473 ms', '0.721 ms', '0.897 ms', '7.135 ms'])
+  await expect(page.locator('#performance strong')).toHaveText(['1.90× faster', '15.09× faster'])
 })
 
-test('application cards link to six distinct Vegam demos', async ({ page }) => {
+test('application cards link to six distinct vegam demos', async ({ page }) => {
   await page.goto('/')
   const cards = page.locator('#applications .card')
   await expect(cards).toHaveCount(6)

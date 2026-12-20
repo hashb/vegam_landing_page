@@ -4,7 +4,7 @@ Source: https://github.com/Kira-Benton/cobotta_pro_900/tree/e8d1093d829865e7b84f
 Robot description: https://github.com/Kira-Benton/cobotta_pro_900/blob/e8d1093d829865e7b84f6a0db9b7e6ec6fd8b414/cobotta_pro_900.urdf
 Distributed under the Apache License 2.0 (see LICENSE).
 
-Changes for Vegam: converted the seven COLLADA visual links into one indexed
+Changes for vegam: converted the seven COLLADA visual links into one indexed
 binary glTF file, preserving the joint-local coordinate frames in metres.
 Original materials replaced with a custom circular halftone shader at runtime. Tools,
 workpieces, poses and animations are specific to this illustration.

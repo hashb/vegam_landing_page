@@ -2,7 +2,7 @@ import './benchmark.js'
 
 const $ = (selector) => document.querySelector(selector)
 const samples = [
-  ['Python', 'pip install pyvegam', 'PyPI', 'https://pypi.org/project/pyvegam/'],
+  ['Python', 'uv pip install pyvegam', 'PyPI', 'https://pypi.org/project/pyvegam/'],
   ['Rust', 'cargo add vegam', 'crates.io', 'https://crates.io/crates/vegam'],
 ]
 for (const [name, code, registry, url] of samples) {
