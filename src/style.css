@@ -93,6 +93,13 @@ pre { overflow: auto; padding: 22px 20px; margin: 0 -20px; background: var(--pan
 #timings { padding: 22px; font-variant-numeric: tabular-nums }
 #timings figcaption { font-weight: 650; font-size: 19px; letter-spacing: -.025em }
 #timings p { margin-top: 2px }
+.timings-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+.output-picker { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 550; color: var(--muted) }
+.output-picker select {
+  cursor: pointer; font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px
+}
+.output-picker select:hover { border-color: var(--vegam) }
 #bars { margin: 20px 0; display: grid; gap: 13px; font-size: 14px }
 #bars div { display: grid; grid-template-columns: 1fr auto; gap: 5px; align-items: center }
 #bars div:first-child { color: var(--vegam); font-weight: 650 }
