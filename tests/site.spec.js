@@ -96,31 +96,30 @@ test('theme follows the system and remembers a manual override', async ({ page }
   await expect(page.locator('#theme')).toHaveAccessibleName('Switch to dark theme')
 })
 
-test('the benchmark updates both median times and speedups for the chosen grid', async ({ page }) => {
+test('the benchmark updates median times and speedups for the chosen parameterizer', async ({ page }) => {
   await page.goto('/')
-  const grid = page.getByRole('slider', { name: 'Grid points' })
   const parameterizer = page.getByLabel('Parameterizer')
   await expect(parameterizer).toHaveValue('constant')
   await expect(page.locator('#output-name')).toHaveText('constant-acceleration')
-  await expect(grid).toHaveAttribute('aria-valuetext', '321 grid points')
-  await expect(page.locator('#bars span')).toHaveText(['0.244 ms', '0.334 ms', '0.464 ms', '3.218 ms'])
-  await expect(page.locator('#performance strong')).toHaveText(['1.90× faster', '13.20× faster'])
+  await expect(page.locator('#bars div')).toHaveText([
+    'vegam (2nd order)0.127 ms',
+    'TOPPRA C++ (patched)0.224 ms',
+    'TOPPRA C++0.387 ms',
+    'TOPPRA Python2.801 ms',
+    'vegam (3rd order, quintic)2.738 ms',
+  ])
+  await expect(page.locator('#performance strong')).toHaveText(['3.05× faster', '22.07× faster'])
   await expect(page.getByRole('link', { name: 'TOPPRA C++ (patched)' })).toHaveAttribute(
     'href', 'https://github.com/hashb/toppra/pull/5',
   )
   await parameterizer.selectOption('cubic')
   await expect(page.locator('#output-name')).toHaveText('cubic-spline')
-  await expect(page.locator('#bars span')).toHaveText(['0.283 ms', '0.391 ms', '20.221 ms', '2.734 ms'])
-  await expect(page.locator('#performance strong')).toHaveText(['71.48× faster', '9.66× faster'])
-  await grid.press('End')
-  await expect(page.locator('#points')).toHaveText('801')
-  await expect(page.locator('#timings output')).toHaveText('801')
-  await expect(page.locator('#bars span')).toHaveText(['0.555 ms', '0.789 ms', '284.770 ms', '6.562 ms'])
-  await expect(page.locator('#performance strong')).toHaveText(['512.64× faster', '11.81× faster'])
+  await expect(page.locator('#bars span')).toHaveText(['0.171 ms', '0.262 ms', '3.805 ms', '2.542 ms', '2.738 ms'])
+  await expect(page.locator('#performance strong')).toHaveText(['22.30× faster', '14.90× faster'])
   await parameterizer.selectOption('constant')
   await expect(page.locator('#output-name')).toHaveText('constant-acceleration')
-  await expect(page.locator('#bars span')).toHaveText(['0.416 ms', '0.662 ms', '0.836 ms', '6.847 ms'])
-  await expect(page.locator('#performance strong')).toHaveText(['2.01× faster', '16.45× faster'])
+  await expect(page.locator('#bars span')).toHaveText(['0.127 ms', '0.224 ms', '0.387 ms', '2.801 ms', '2.738 ms'])
+  await expect(page.locator('#performance strong')).toHaveText(['3.05× faster', '22.07× faster'])
 })
 
 test('application cards link to six distinct vegam demos', async ({ page }) => {
