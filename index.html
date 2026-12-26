@@ -127,7 +127,7 @@
     <section id="performance" class="split">
       <div>
         <h2>Faster than TOPPRA on UR5e paths</h2>
-        <p>Using each library’s default grid, vegam computed trajectories <strong id="cpp-ratio">3.05× faster</strong> than TOPPRA C++ and <strong id="python-ratio">22.07× faster</strong> than TOPPRA Python.</p>
+        <p>Using each library’s default grid, vegam computed trajectories <strong id="cpp-ratio">2.74× faster</strong> than TOPPRA C++ and <strong id="python-ratio">18.96× faster</strong> than TOPPRA Python.</p>
         <p class="note">The four second-order implementations used TOPPRA with <span id="output-name">constant-acceleration</span> output and default joint-limit constraints on the same three UR5e moves. The bottom row shows vegam’s jerk-limited TOPPRA3 (±200 rad/s³) with quintic-spline output and continuous limit enforcement.</p>
         <p class="note">We skipped Ruckig since we don’t have access to Ruckig Pro with intermediate waypoint support, and the open-source version sends intermediate waypoints to the cloud, which adds latency. Additionally, unlike vegam, Ruckig reshapes the path instead of timing a fixed one and doesn’t handle tool, torque, or custom constraints.</p>
         <a class="more" href="https://demos.vegam.fyi/benchmarks/#speed">Explore benchmarks <svg><use href="#external"/></svg></a>
@@ -136,7 +136,7 @@
         <div class="timings-head">
           <div>
             <figcaption>Median compute time</figcaption>
-            <p id="scale-note">60 runs on an Apple M4 Max · vegam v0.0.5 · Lower is faster</p>
+            <p id="scale-note">60 runs on an Apple M4 Max · vegam v0.0.6 · Lower is faster</p>
           </div>
           <label class="output-picker">Parameterizer
             <select id="output">

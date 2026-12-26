@@ -1,25 +1,25 @@
 // Median compute_ms for cubic spline, constant acceleration, and 3rd-order quintic (TOPPRA3),
 // pooled over the three UR5e paths.
 // https://demos.vegam.fyi/benchmarks/ur5e/results/m4-max/scaling.csv
-const toppra3 = 2.7376875
+const toppra3 = 1.388271
 const datasets = {
   cubic: {
     label: 'cubic-spline',
-    scaleNote: '60 runs on an Apple M4 Max · vegam v0.0.5 · Log scale, lower is faster',
+    scaleNote: '60 runs on an Apple M4 Max · vegam v0.0.6 · Log scale, lower is faster',
     log: true,
-    vegam: 0.1706455,
-    patched: 0.261625,
-    python: 2.541875,
-    cpp: 3.8045625,
+    vegam: 0.1543335,
+    patched: 0.2615,
+    python: 2.483584,
+    cpp: 3.8315205,
   },
   constant: {
     label: 'constant-acceleration',
-    scaleNote: '60 runs on an Apple M4 Max · vegam v0.0.5 · Lower is faster',
+    scaleNote: '60 runs on an Apple M4 Max · vegam v0.0.6 · Lower is faster',
     log: false,
-    vegam: 0.126896,
-    patched: 0.2240835,
-    python: 2.8012085,
-    cpp: 0.387167,
+    vegam: 0.1542705,
+    patched: 0.2519375,
+    python: 2.925354,
+    cpp: 0.423146,
   },
 }
 
