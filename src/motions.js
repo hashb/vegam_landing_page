@@ -137,6 +137,35 @@ function travel(a, b, t, clearance) {
   }
 }
 
+function pose(x, y, z, rotation = 0) {
+  return { x: origin.x + x * mm, y: y * mm, z: origin.z + z * mm, rotation }
+}
+const pickup = pose(beltX, beltY + 200, pickupZ)
+// Only the two inboard columns are served by this 908 mm reach arm.
+const slots = Array.from({ length: 4 }, (_, i) =>
+  pose(i % 2 ? -250 : -550, 144 + 200 * (1 + Math.floor(i / 2)), 400, quarterTurn),
+)
+const moves = [
+  ...slots.map((to, id) => ({ id, from: pickup, to })),
+  ...slots.map((from, id) => ({ id, from, to: pickup })).reverse(),
+]
+export const cyclePeriod = moves.length * 5.8
+
+function cyclePhase(time) {
+  return (((time / 5.8 + 2.29) % moves.length) + moves.length) % moves.length
+}
+
+export function headPose(time) {
+  const phase = cyclePhase(time)
+  const step = Math.floor(phase),
+    t = phase - step
+  const { from, to } = moves[step]
+  const load = travel(from, to, t / 0.57, 830 * mm)
+  const next = moves[(step + 1) % moves.length].from
+  const head = t < 0.6 ? load : travel(to, next, (t - 0.6) / 0.38, 790 * mm)
+  return { x: head.x, y: head.y + headHeight, z: head.z, rotation: head.rotation }
+}
+
 export function palletize(parent, tool, shadow) {
   const vacuum = group(tool)
   vacuum.scale.setScalar(headHeight / 0.49)
@@ -150,20 +179,8 @@ export function palletize(parent, tool, shadow) {
   cylinder(stand, black, 114, 400, 0, 220, 0, 103)
   cylinder(stand, steel, 124, 20, 0, 430, 0)
   const cartons = Array.from({ length: 4 }, (_, i) => carton(parent, i % 2 === 0))
-  function pose(x, y, z, rotation = 0) {
-    return { x: origin.x + x * mm, y: y * mm, z: origin.z + z * mm, rotation }
-  }
-  const pickup = pose(beltX, beltY + 200, pickupZ)
-  // Only the two inboard columns are served by this 908 mm reach arm.
-  const slots = cartons.map((_, i) =>
-    pose(i % 2 ? -250 : -550, 144 + 200 * (1 + Math.floor(i / 2)), 400, quarterTurn),
-  )
-  const moves = [
-    ...slots.map((to, id) => ({ id, from: pickup, to })),
-    ...slots.map((from, id) => ({ id, from, to: pickup })).reverse(),
-  ]
   return (time, arm) => {
-    const phase = (time / 5.8 + 2.29) % moves.length
+    const phase = cyclePhase(time)
     const step = Math.floor(phase),
       t = phase - step
     const { id, from, to } = moves[step]

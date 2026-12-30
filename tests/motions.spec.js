@@ -3,8 +3,9 @@ import { readFile } from 'node:fs/promises'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OBB } from 'three/addons/math/OBB.js'
-import { group, robot, origin, mm } from '../src/robot.js'
-import { palletize, pedestalHeight, headHeight } from '../src/motions.js'
+import { group, robot, origin, mm, inverseKinematics, baseOffset } from '../src/robot.js'
+import { palletize, pedestalHeight, headHeight, headPose, cyclePeriod } from '../src/motions.js'
+import { buildTrajectoryTable, JOINTS, CHANNELS } from '../src/telemetry.js'
 
 async function load(path) {
   const data = await readFile(new URL('../public/' + path, import.meta.url))
@@ -114,4 +115,51 @@ test('pallet dimensions, reach and carton clearance across the complete cycle', 
   expect(maxReach).toBeLessThanOrEqual(908)
   expect(maxJointAngle).toBeLessThanOrEqual((150 * Math.PI) / 180)
   expect(maxJump).toBeLessThan(24)
+})
+
+test('trajectory telemetry table is periodic, finite, bounded, and matches kinematics', () => {
+  const start = headPose(0)
+  const end = headPose(cyclePeriod)
+  expect(Math.abs(start.x - end.x)).toBeLessThan(1e-9)
+  expect(Math.abs(start.y - end.y)).toBeLessThan(1e-9)
+  expect(Math.abs(start.z - end.z)).toBeLessThan(1e-9)
+  expect(Math.abs(start.rotation - end.rotation)).toBeLessThan(1e-9)
+
+  const table = buildTrajectoryTable()
+  expect(table.count).toBe(Math.round(cyclePeriod * table.rate))
+  const movingJoints = [0, 1, 2, 4, 5]
+
+  for (let j = 0; j < JOINTS.length; j++) {
+    for (let c = 0; c < CHANNELS.length; c++) {
+      const buf = table.series[j][c]
+      let min = Infinity
+      let max = -Infinity
+      let allFinite = true
+      for (let i = 0; i < buf.length; i++) {
+        const v = buf[i]
+        if (!Number.isFinite(v)) allFinite = false
+        if (v < min) min = v
+        if (v > max) max = v
+      }
+      expect(allFinite).toBe(true)
+      if (j === 3) {
+        expect(min).toBe(0)
+        expect(max).toBe(0)
+      } else {
+        expect(movingJoints).toContain(j)
+        expect(max - min).toBeGreaterThan(0)
+        if (CHANNELS[c].key === 'jerk') {
+          expect(Math.max(Math.abs(min), Math.abs(max))).toBeLessThan(200)
+        }
+      }
+    }
+  }
+
+  for (const t of [-4.25, -1.73, 0, 12.34, 46.1]) {
+    const pose = headPose(t)
+    const q = inverseKinematics(pose.x, pose.y, pose.z, pose.rotation, pedestalHeight + baseOffset)
+    for (let j = 0; j < JOINTS.length; j++) {
+      expect(Math.abs(table.sample(j, 0, t) - q[j])).toBeLessThan(1e-3)
+    }
+  }
 })

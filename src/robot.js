@@ -47,6 +47,25 @@ const origins = [
   [0, 0.12, 0.16],
 ]
 
+export const baseOffset = 0.065
+
+export function inverseKinematics(x, y, z, rotation = 0, baseY = baseOffset) {
+  // Target the flange centre. Each motion accounts for its own tool length.
+  const dx = (origin.x - x) / scale,
+    dz = (z - origin.z) / scale
+  const lateral = origins[5][1]
+  const reach = Math.sqrt(dx * dx + dz * dz - lateral * lateral)
+  const height = (y - baseY) / scale + origins[5][2] - origins[1][2]
+  const upper = origins[2][2],
+    lower = origins[3][2] + origins[4][2]
+  // With J4 fixed, J2 and J3 form a planar two-link mechanism.
+  const yaw = Math.atan2(dz, dx) - Math.atan2(lateral, reach)
+  const bend = Math.acos((reach ** 2 + height ** 2 - upper ** 2 - lower ** 2) / (2 * upper * lower))
+  const angle =
+    Math.atan2(reach, height) - Math.atan2(lower * Math.sin(bend), upper + lower * Math.cos(bend))
+  return [yaw, angle, bend, 0, Math.PI - angle - bend, yaw - rotation]
+}
+
 export function robot(scene, model) {
   const base = group(scene, origin.x, 0, origin.z)
   base.rotation.set(-Math.PI / 2, Math.PI, 0, 'YXZ')
@@ -84,7 +103,7 @@ export function robot(scene, model) {
     const a = (i * Math.PI) / 5
     cylinder(plate, black, 0.025, 0.024, 0.45 * Math.cos(a), 0.076, 0.45 * Math.sin(a), undefined, 6)
   }
-  base.position.y = 0.065
+  base.position.y = baseOffset
   const mount = group(flange)
   mount.rotation.x = -Math.PI / 2
   mount.scale.setScalar(1 / scale)
@@ -93,27 +112,15 @@ export function robot(scene, model) {
     mount,
     elevate(height) {
       plate.position.y = height
-      base.position.y = height + 0.065
+      base.position.y = height + baseOffset
     },
     move(x, y, z, rotation = 0) {
-      // Target the flange centre. Each motion accounts for its own tool length.
-      const dx = (base.position.x - x) / scale,
-        dz = (z - base.position.z) / scale
-      const lateral = origins[5][1]
-      const reach = Math.sqrt(dx * dx + dz * dz - lateral * lateral)
-      const height = (y - base.position.y) / scale + origins[5][2] - origins[1][2]
-      const upper = origins[2][2],
-        lower = origins[3][2] + origins[4][2]
-      // With J4 fixed, J2 and J3 form a planar two-link mechanism.
-      const yaw = Math.atan2(dz, dx) - Math.atan2(lateral, reach)
-      const bend = Math.acos((reach ** 2 + height ** 2 - upper ** 2 - lower ** 2) / (2 * upper * lower))
-      const angle =
-        Math.atan2(reach, height) - Math.atan2(lower * Math.sin(bend), upper + lower * Math.cos(bend))
-      turret.rotation.z = yaw
-      shoulder.rotation.y = angle
-      elbow.rotation.y = bend
-      wrist.rotation.y = Math.PI - angle - bend
-      flange.rotation.z = yaw - rotation
+      const q = inverseKinematics(x, y, z, rotation, base.position.y)
+      turret.rotation.z = q[0]
+      shoulder.rotation.y = q[1]
+      elbow.rotation.y = q[2]
+      wrist.rotation.y = q[4]
+      flange.rotation.z = q[5]
     },
   }
 }

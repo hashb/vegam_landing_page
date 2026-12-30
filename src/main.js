@@ -43,6 +43,7 @@ copy.onclick = async () => {
 const canvas = $('canvas')
 const poster = $('#poster')
 const toggle = $('#toggle')
+const telemetryEl = $('#telemetry')
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 let playing = !motion.matches
 // Track mouse movement across the viewport so there's no jump at the canvas edge.
@@ -60,6 +61,7 @@ document.documentElement.addEventListener('pointerleave', centerView)
 window.addEventListener('blur', centerView)
 
 let scene,
+  telemetry,
   frame,
   last,
   elapsed = 0,
@@ -69,6 +71,7 @@ function tick(now) {
   elapsed += delta
   last = now
   scene.draw(elapsed, pointerX, pointerY, delta)
+  telemetry?.update(elapsed)
   frame = requestAnimationFrame(tick)
 }
 function updatePlayback() {
@@ -98,6 +101,8 @@ updatePlayback()
 async function init() {
   const { createScene } = await import('./scene.js')
   scene = await createScene(canvas)
+  const { createTelemetry } = await import('./telemetry.js')
+  telemetry = createTelemetry(telemetryEl)
   new ResizeObserver(([{ contentRect }]) => {
     const { width, height } = contentRect
     const offset = poster.offsetLeft - width / 2
@@ -106,10 +111,30 @@ async function init() {
     poster.style.visibility = 'hidden'
     canvas.hidden = false
     toggle.hidden = false
+    const topGap = Math.min(24, Math.max(14, 0.03 * height))
+    const armRight = poster.offsetLeft + 0.175 * height
+    const rightMargin = Math.max(0.02 * width, width / 2 - 724)
+    const availW = width - rightMargin - armRight - 12
+    const availH = 0.585 * height - topGap
+    const hasSpace = width >= 1250 && availW >= 236 && availH >= 316
+    telemetry.setVisible(hasSpace)
+    if (hasSpace) {
+      const tRect = telemetryEl.getBoundingClientRect()
+      const iRect = $('.intro').getBoundingClientRect()
+      const btnRect = toggle.getBoundingClientRect()
+      const fits =
+        tRect.width > 0 &&
+        tRect.height <= availH &&
+        tRect.left >= iRect.right + 12 &&
+        tRect.bottom <= btnRect.top - 12
+      if (!fits) telemetry.setVisible(false)
+      else telemetry.update(elapsed)
+    }
   }).observe($('.stage'))
   updatePlayback()
 }
 init().catch((error) => {
   console.warn('Showing static palletizer.', error)
   toggle.hidden = true
+  telemetryEl.hidden = true
 })

@@ -78,6 +78,7 @@ test('the static palletizer remains usable without WebGL', async ({ page }) => {
   })
   await page.goto('/')
   await expect(page.locator('#toggle')).toBeHidden()
+  await expect(page.locator('#telemetry')).toBeHidden()
   await expect(page.locator('#poster')).toBeVisible()
   await expect.poll(() => page.locator('#poster').evaluate((p) => p.naturalWidth)).toBeGreaterThan(0)
   await page.waitForLoadState('networkidle')
@@ -129,4 +130,98 @@ test('application cards link to six distinct vegam demos', async ({ page }) => {
   const links = await cards.evaluateAll((items) => items.map((item) => item.href))
   expect(new Set(links).size).toBe(6)
   for (const link of links) expect(link).toMatch(/^https:\/\/demos\.vegam\.fyi\/[a-z-]+\/$/)
+})
+
+test('desktop header shows live joint telemetry plots with switchable joint tabs', async ({ page }) => {
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 1280, height: 720 },
+  ]) {
+    await page.setViewportSize(viewport)
+    await page.goto('/')
+    const telemetry = page.locator('#telemetry')
+    await expect(telemetry).toBeVisible()
+    const tabs = telemetry.getByRole('tab')
+    await expect(tabs).toHaveCount(6)
+    await expect(tabs).toHaveText(['J1', 'J2', 'J3', 'J4', 'J5', 'J6'])
+    await expect(telemetry.locator('.telemetry-label')).toHaveText([
+      'Position rad',
+      'Velocity rad/s',
+      'Accel rad/s²',
+      'Jerk rad/s³',
+    ])
+    await expect(telemetry.locator('.telemetry-time span')).toHaveText(['−5s', '−2.5s', '0s'])
+
+    const heroBox = await page.locator('.hero').boundingBox()
+    const telBox = await telemetry.boundingBox()
+    const introBox = await page.locator('.intro').boundingBox()
+    const toggleBox = await page.locator('#toggle').boundingBox()
+    expect(telBox.x).toBeGreaterThanOrEqual(introBox.x + introBox.width + 12)
+    expect(telBox.y).toBeGreaterThanOrEqual(heroBox.y)
+    expect(telBox.x + telBox.width).toBeLessThanOrEqual(viewport.width)
+    expect(telBox.y + telBox.height).toBeLessThanOrEqual(toggleBox.y - 12)
+
+    const traces = telemetry.locator('.telemetry-trace')
+    await expect(traces).toHaveCount(4)
+    const initial = await traces.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('d')))
+    for (const d of initial) expect(d).toMatch(/^M[\d.-]+ [\d.-]+L/)
+
+    await expect
+      .poll(async () => (await traces.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('d'))))[0])
+      .not.toBe(initial[0])
+
+    if (viewport.width === 1440) {
+      const j1Trace = await traces.first().getAttribute('d')
+      await telemetry.getByRole('tab', { name: /J2/ }).click()
+      await expect(telemetry.getByRole('tab', { name: /J2/ })).toHaveAttribute('aria-selected', 'true')
+      const j2Trace = await traces.first().getAttribute('d')
+      expect(j2Trace).not.toBe(j1Trace)
+
+      await telemetry.getByRole('tab', { name: /J2/ }).press('ArrowRight')
+      await expect(telemetry.getByRole('tab', { name: /J3/ })).toHaveAttribute('aria-selected', 'true')
+      await telemetry.getByRole('tab', { name: /J3/ }).press('ArrowLeft')
+      await expect(telemetry.getByRole('tab', { name: /J2/ })).toHaveAttribute('aria-selected', 'true')
+
+      await telemetry.getByRole('tab', { name: /J4/ }).click()
+      await expect(telemetry.locator('.telemetry-value')).toHaveText(['0.00', '0.00', '0.00', '0.0'])
+
+      await telemetry.getByRole('tab', { name: /J6/ }).click()
+      await expect(telemetry.getByRole('tab', { name: /J6/ })).toHaveAttribute('aria-selected', 'true')
+
+      await page.locator('#toggle').click()
+      await expect(page.locator('#toggle')).toHaveAccessibleName('Play animation')
+      const pausedD = await traces.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('d')))
+      await page.waitForTimeout(300)
+      await page.mouse.move(300, 300)
+      const afterWaitD = await traces.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('d')))
+      expect(afterWaitD).toEqual(pausedD)
+
+      await telemetry.getByRole('tab', { name: /J1/ }).click()
+      const j1PausedD = await traces.first().getAttribute('d')
+      expect(j1PausedD).not.toBe(pausedD[0])
+    }
+  }
+})
+
+test('telemetry hides when there is not enough space', async ({ page }) => {
+  const telemetry = page.locator('#telemetry')
+  for (const viewport of [
+    { width: 1024, height: 768 },
+    { width: 1200, height: 800 },
+    { width: 375, height: 812 },
+  ]) {
+    await page.setViewportSize(viewport)
+    await page.goto('/')
+    await expect(page.locator('canvas')).toBeVisible()
+    await expect(telemetry).toBeHidden()
+  }
+
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(telemetry).toBeVisible()
+  await page.setViewportSize({ width: 1100, height: 800 })
+  await expect(telemetry).toBeHidden()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(telemetry).toBeVisible()
+  const d = await telemetry.locator('.telemetry-trace').first().getAttribute('d')
+  expect(d).toMatch(/^M[\d.-]+ [\d.-]+L/)
 })
