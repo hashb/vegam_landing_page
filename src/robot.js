@@ -66,6 +66,23 @@ export function inverseKinematics(x, y, z, rotation = 0, baseY = baseOffset) {
   return [yaw, angle, bend, 0, Math.PI - angle - bend, yaw - rotation]
 }
 
+export function forwardKinematics(q, baseY = baseOffset) {
+  const [yaw, angle, bend, , , q6] = q
+  const upper = origins[2][2],
+    lower = origins[3][2] + origins[4][2],
+    lateral = origins[5][1]
+  const reach = upper * Math.sin(angle) + lower * Math.sin(angle + bend)
+  const height = upper * Math.cos(angle) + lower * Math.cos(angle + bend)
+  const dx = reach * Math.cos(yaw) - lateral * Math.sin(yaw)
+  const dz = reach * Math.sin(yaw) + lateral * Math.cos(yaw)
+  return {
+    x: origin.x - dx * scale,
+    y: baseY + (height - origins[5][2] + origins[1][2]) * scale,
+    z: origin.z + dz * scale,
+    rotation: yaw - q6,
+  }
+}
+
 export function robot(scene, model) {
   const base = group(scene, origin.x, 0, origin.z)
   base.rotation.set(-Math.PI / 2, Math.PI, 0, 'YXZ')

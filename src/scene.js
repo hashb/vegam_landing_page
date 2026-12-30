@@ -3,17 +3,22 @@ import * as T from 'three'
 import { group, robot, mm, origin, scale } from './robot.js'
 import { floor, pixels } from './ink.js'
 import { palletize, pedestalHeight, palletCenter, conveyorCenter } from './motions.js'
+import { loadVegam, createRealtimePlanner } from './planner.js'
 
 export async function createScene(canvas) {
-  // Create the renderer first so the model isn't downloaded without WebGL.
+  // Create the renderer first so the model and wasm aren't downloaded without WebGL.
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
-  const model = await new GLTFLoader().loadAsync(import.meta.env.BASE_URL + 'cobotta/arm.glb')
+  const [model, vegam] = await Promise.all([
+    new GLTFLoader().loadAsync(import.meta.env.BASE_URL + 'cobotta/arm.glb'),
+    loadVegam(),
+  ])
+  const planner = createRealtimePlanner(vegam)
   const world = new T.Scene()
   const ground = floor({ origin, scale, pallet: palletCenter, conveyor: conveyorCenter })
   world.add(ground.mesh)
   const arm = robot(world, model.scene)
   arm.elevate(pedestalHeight)
-  const move = palletize(world, group(arm.mount), ground.block)
+  const move = palletize(world, group(arm.mount), ground.block, planner)
 
   // Orbit a fixed point between the conveyor and the pallet. A narrow field
   // of view keeps the proportions readable at both ends of the workcell.
@@ -24,6 +29,7 @@ export async function createScene(canvas) {
   let yaw = -0.465
   let elevation = 0.355
   return {
+    planner,
     resize(width, height, offset = 0) {
       if (!width || !height) return
       const ratio = Math.min(2, window.devicePixelRatio, 2400 / width)

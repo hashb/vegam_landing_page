@@ -102,7 +102,7 @@ async function init() {
   const { createScene } = await import('./scene.js')
   scene = await createScene(canvas)
   const { createTelemetry } = await import('./telemetry.js')
-  telemetry = createTelemetry(telemetryEl)
+  telemetry = createTelemetry(telemetryEl, scene.planner)
   new ResizeObserver(([{ contentRect }]) => {
     const { width, height } = contentRect
     const offset = poster.offsetLeft - width / 2

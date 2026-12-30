@@ -1,5 +1,4 @@
-import { inverseKinematics, baseOffset } from './robot.js'
-import { headPose, cyclePeriod, pedestalHeight } from './motions.js'
+import { JOINT_LIMITS } from './planner.js'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const MINUS = '−'
@@ -8,8 +7,7 @@ const VIEW_HEIGHT = 50
 const TRACE_WIDTH = 198
 const PAD = 3
 const SAMPLES = 200
-const RATE = 50
-const DIFF_STEP = 0.002
+const LIMIT_HEADROOM = 1.18
 
 export const WINDOW_SECONDS = 5
 
@@ -23,92 +21,11 @@ export const JOINTS = [
 ]
 
 export const CHANNELS = [
-  { key: 'pos', label: 'Position', unit: 'rad', decimals: 2, symmetric: false },
-  { key: 'vel', label: 'Velocity', unit: 'rad/s', decimals: 2, symmetric: true },
-  { key: 'acc', label: 'Accel', unit: 'rad/s²', decimals: 2, symmetric: true },
-  { key: 'jerk', label: 'Jerk', unit: 'rad/s³', decimals: 1, symmetric: true },
+  { key: 'pos', label: 'Position', unit: 'rad', decimals: 2, limitKey: null },
+  { key: 'vel', label: 'Velocity', unit: 'rad/s', decimals: 2, limitKey: 'velocity' },
+  { key: 'acc', label: 'Accel', unit: 'rad/s²', decimals: 2, limitKey: 'acceleration' },
+  { key: 'jerk', label: 'Jerk', unit: 'rad/s³', decimals: 1, limitKey: 'jerk' },
 ]
-
-function wrapTime(time) {
-  return ((time % cyclePeriod) + cyclePeriod) % cyclePeriod
-}
-
-function niceCeil(value) {
-  if (value <= 0) return 1
-  const exp = Math.floor(Math.log10(value))
-  const scale = 10 ** exp
-  const norm = value / scale
-  const steps = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]
-  const pick = steps.find((step) => norm <= step) ?? 10
-  return pick * scale
-}
-
-function computeRange(min, max, symmetric) {
-  if (symmetric) {
-    const absMax = Math.max(Math.abs(min), Math.abs(max))
-    if (absMax < 1e-4) return [-1, 1]
-    const bound = niceCeil(absMax * 1.12)
-    return [-bound, bound]
-  }
-  const span = max - min
-  if (span < 1e-4) return [-1, 1]
-  const pad = 0.12 * span
-  const step = span + 2 * pad > 1.2 ? 0.2 : 0.1
-  const lo = Math.floor((min - pad) / step) * step
-  const hi = Math.ceil((max + pad) / step) * step
-  return [Number(lo.toFixed(6)), Number(hi.toFixed(6))]
-}
-
-function jointsAt(time) {
-  const pose = headPose(time)
-  return inverseKinematics(pose.x, pose.y, pose.z, pose.rotation, pedestalHeight + baseOffset)
-}
-
-export function buildTrajectoryTable() {
-  const count = Math.round(cyclePeriod * RATE)
-  const h = DIFF_STEP
-  const series = JOINTS.map(() => CHANNELS.map(() => new Float32Array(count)))
-  const mins = JOINTS.map(() => CHANNELS.map(() => Infinity))
-  const maxs = JOINTS.map(() => CHANNELS.map(() => -Infinity))
-
-  for (let i = 0; i < count; i++) {
-    const t = i / RATE
-    const qm2 = jointsAt(t - 2 * h)
-    const qm1 = jointsAt(t - h)
-    const q0 = jointsAt(t)
-    const qp1 = jointsAt(t + h)
-    const qp2 = jointsAt(t + 2 * h)
-    for (let j = 0; j < JOINTS.length; j++) {
-      const vals = [
-        q0[j],
-        (qp1[j] - qm1[j]) / (2 * h),
-        (qp1[j] - 2 * q0[j] + qm1[j]) / (h * h),
-        (qp2[j] - 2 * qp1[j] + 2 * qm1[j] - qm2[j]) / (2 * h * h * h),
-      ]
-      for (let c = 0; c < CHANNELS.length; c++) {
-        const v = vals[c]
-        series[j][c][i] = v
-        if (v < mins[j][c]) mins[j][c] = v
-        if (v > maxs[j][c]) maxs[j][c] = v
-      }
-    }
-  }
-
-  const ranges = JOINTS.map((_, j) =>
-    CHANNELS.map((ch, c) => computeRange(mins[j][c], maxs[j][c], ch.symmetric)),
-  )
-
-  function sample(joint, channel, time) {
-    const pos = wrapTime(time) * RATE
-    const i0 = Math.floor(pos) % count
-    const i1 = (i0 + 1) % count
-    const frac = pos - Math.floor(pos)
-    const buf = series[joint][channel]
-    return buf[i0] + (buf[i1] - buf[i0]) * frac
-  }
-
-  return { count, rate: RATE, period: cyclePeriod, series, ranges, sample }
-}
 
 function formatTick(value) {
   const cleaned = Math.abs(value) < 1e-6 ? 0 : value
@@ -136,8 +53,16 @@ function el(tag, className, text) {
   return node
 }
 
-export function createTelemetry(root) {
-  const table = buildTrajectoryTable()
+function channelRange(planner, joint, ch) {
+  if (ch.limitKey) {
+    const limit = JOINT_LIMITS[ch.limitKey][joint]
+    return [-limit * LIMIT_HEADROOM, limit * LIMIT_HEADROOM, limit]
+  }
+  const [yMin, yMax] = planner.positionRanges[joint]
+  return [yMin, yMax, null]
+}
+
+export function createTelemetry(root, planner) {
   let activeJoint = 0
   let lastTime = 0
   let visible = false
@@ -189,7 +114,7 @@ export function createTelemetry(root) {
     meta.append(label, value)
 
     const body = el('div', 'telemetry-body')
-    const axis = el('div', 'telemetry-axis')
+    const axis = el('div', ch.limitKey ? 'telemetry-axis has-limit' : 'telemetry-axis')
     const maxTick = el('span', 'telemetry-max')
     const minTick = el('span', 'telemetry-min')
     axis.append(maxTick, minTick)
@@ -200,6 +125,23 @@ export function createTelemetry(root) {
       preserveAspectRatio: 'none',
       'aria-hidden': 'true',
     })
+
+    let overTop = null
+    let overBottom = null
+    let limitTop = null
+    let limitBottom = null
+    if (ch.limitKey) {
+      overTop = svgEl('rect', { class: 'telemetry-over', x: 0, y: 0, width: VIEW_WIDTH, height: 0 })
+      overBottom = svgEl('rect', {
+        class: 'telemetry-over',
+        x: 0,
+        y: VIEW_HEIGHT,
+        width: VIEW_WIDTH,
+        height: 0,
+      })
+      svg.append(overTop, overBottom)
+    }
+
     for (let k = 1; k <= 4; k++) {
       const gx = ((TRACE_WIDTH * k) / 5).toFixed(1)
       svg.append(
@@ -213,6 +155,7 @@ export function createTelemetry(root) {
         }),
       )
     }
+
     const zeroLine = svgEl('line', {
       class: 'telemetry-zero',
       x1: 0,
@@ -221,12 +164,34 @@ export function createTelemetry(root) {
       y2: VIEW_HEIGHT / 2,
       'vector-effect': 'non-scaling-stroke',
     })
+    svg.append(zeroLine)
+
+    if (ch.limitKey) {
+      limitTop = svgEl('line', {
+        class: 'telemetry-limit',
+        x1: 0,
+        x2: TRACE_WIDTH,
+        y1: PAD,
+        y2: PAD,
+        'vector-effect': 'non-scaling-stroke',
+      })
+      limitBottom = svgEl('line', {
+        class: 'telemetry-limit',
+        x1: 0,
+        x2: TRACE_WIDTH,
+        y1: VIEW_HEIGHT - PAD,
+        y2: VIEW_HEIGHT - PAD,
+        'vector-effect': 'non-scaling-stroke',
+      })
+      svg.append(limitTop, limitBottom)
+    }
+
     const areaPath = svgEl('path', { class: 'telemetry-area' })
     const tracePath = svgEl('path', {
       class: 'telemetry-trace',
       'vector-effect': 'non-scaling-stroke',
     })
-    svg.append(zeroLine, areaPath, tracePath)
+    svg.append(areaPath, tracePath)
 
     const dot = el('span', 'telemetry-dot')
     dot.setAttribute('aria-hidden', 'true')
@@ -236,7 +201,20 @@ export function createTelemetry(root) {
     row.append(meta, body)
     panel.append(row)
 
-    return { ch, value, maxTick, minTick, zeroLine, areaPath, tracePath, dot }
+    return {
+      ch,
+      value,
+      maxTick,
+      minTick,
+      zeroLine,
+      overTop,
+      overBottom,
+      limitTop,
+      limitBottom,
+      areaPath,
+      tracePath,
+      dot,
+    }
   })
 
   const timeAxis = el('div', 'telemetry-time')
@@ -244,7 +222,13 @@ export function createTelemetry(root) {
   timeAxis.append(el('span', '', `${MINUS}5s`), el('span', '', `${MINUS}2.5s`), el('span', '', '0s'))
   panel.append(timeAxis)
 
-  root.append(tablist, panel)
+  const status = el('div', 'telemetry-status')
+  status.append(el('span', 'telemetry-engine', 'vegam TOPPRA3 · live'))
+  const solveOut = el('output', 'telemetry-solve', '')
+  solveOut.id = 'telemetry-solve'
+  status.append(solveOut)
+
+  root.append(tablist, panel, status)
 
   function mapY(val, yMin, yMax) {
     return PAD + (1 - (val - yMin) / (yMax - yMin)) * (VIEW_HEIGHT - 2 * PAD)
@@ -255,14 +239,14 @@ export function createTelemetry(root) {
     if (!visible) return
     for (let c = 0; c < rows.length; c++) {
       const row = rows[c]
-      const [yMin, yMax] = table.ranges[activeJoint][c]
+      const [yMin, yMax] = channelRange(planner, activeJoint, row.ch)
       const yZero = Math.min(VIEW_HEIGHT - PAD, Math.max(PAD, mapY(0, yMin, yMax))).toFixed(1)
       let traceD = ''
       let lastVal = 0
       let lastY = VIEW_HEIGHT / 2
       for (let i = 0; i <= SAMPLES; i++) {
         const ti = time - WINDOW_SECONDS + (WINDOW_SECONDS * i) / SAMPLES
-        const val = table.sample(activeJoint, c, ti)
+        const val = planner.sampleChannel(activeJoint, c, ti)
         const x = ((i / SAMPLES) * TRACE_WIDTH).toFixed(1)
         const y = mapY(val, yMin, yMax)
         traceD += (i === 0 ? 'M' : 'L') + x + ' ' + y.toFixed(1)
@@ -276,6 +260,9 @@ export function createTelemetry(root) {
       row.dot.style.top = ((lastY / VIEW_HEIGHT) * 100).toFixed(2) + '%'
       row.value.textContent = formatValue(lastVal, row.ch.decimals)
     }
+    const stats = planner.getStats()
+    solveOut.textContent = `${stats.lastSolveMs.toFixed(1)} ms`
+    solveOut.title = `Last live WASM solve · ${stats.solveCount} solves · ${Math.round(stats.lastLimitRatio * 100)}% limit`
   }
 
   function setJoint(index) {
@@ -288,9 +275,25 @@ export function createTelemetry(root) {
     panel.setAttribute('aria-labelledby', tabs[activeJoint].id)
     for (let c = 0; c < rows.length; c++) {
       const row = rows[c]
-      const [yMin, yMax] = table.ranges[activeJoint][c]
-      row.maxTick.textContent = formatTick(yMax)
-      row.minTick.textContent = formatTick(yMin)
+      const [yMin, yMax, limit] = channelRange(planner, activeJoint, row.ch)
+      if (limit !== null) {
+        row.maxTick.textContent = formatTick(limit)
+        row.minTick.textContent = formatTick(-limit)
+        const yUpper = mapY(limit, yMin, yMax)
+        const yLower = mapY(-limit, yMin, yMax)
+        const yUpperS = yUpper.toFixed(1)
+        const yLowerS = yLower.toFixed(1)
+        row.overTop.setAttribute('height', Math.max(0, yUpper).toFixed(1))
+        row.overBottom.setAttribute('y', yLowerS)
+        row.overBottom.setAttribute('height', Math.max(0, VIEW_HEIGHT - yLower).toFixed(1))
+        row.limitTop.setAttribute('y1', yUpperS)
+        row.limitTop.setAttribute('y2', yUpperS)
+        row.limitBottom.setAttribute('y1', yLowerS)
+        row.limitBottom.setAttribute('y2', yLowerS)
+      } else {
+        row.maxTick.textContent = formatTick(yMax)
+        row.minTick.textContent = formatTick(yMin)
+      }
       if (yMin <= 0 && yMax >= 0) {
         const y0 = mapY(0, yMin, yMax).toFixed(1)
         row.zeroLine.setAttribute('y1', y0)
@@ -311,5 +314,5 @@ export function createTelemetry(root) {
 
   setJoint(0)
 
-  return { update, setJoint, setVisible, table }
+  return { update, setJoint, setVisible }
 }

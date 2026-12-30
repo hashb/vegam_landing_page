@@ -74,7 +74,8 @@ test('the static palletizer remains usable without WebGL', async ({ page }) => {
   })
   const models = []
   page.on('request', (request) => {
-    if (request.url().endsWith('.glb')) models.push(request.url())
+    const url = request.url()
+    if (url.endsWith('.glb') || url.endsWith('.wasm')) models.push(url)
   })
   await page.goto('/')
   await expect(page.locator('#toggle')).toBeHidden()
@@ -151,6 +152,8 @@ test('desktop header shows live joint telemetry plots with switchable joint tabs
       'Jerk rad/s³',
     ])
     await expect(telemetry.locator('.telemetry-time span')).toHaveText(['−5s', '−2.5s', '0s'])
+    await expect(telemetry.locator('.telemetry-limit')).toHaveCount(6)
+    await expect(telemetry.locator('#telemetry-solve')).toHaveText(/^\d+\.\d ms$/)
 
     const heroBox = await page.locator('.hero').boundingBox()
     const telBox = await telemetry.boundingBox()

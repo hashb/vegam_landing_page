@@ -107,15 +107,18 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100% }
   display: flex; flex-direction: column; justify-content: space-between;
   text-align: right; font-size: 9.5px; line-height: 1; color: var(--muted); padding: 1px 0;
 }
+.telemetry-axis.has-limit { color: var(--limit); opacity: .9 }
 .telemetry-plot {
-  position: relative; height: clamp(40px, 3.4vw, 54px); border-radius: 5px;
+  position: relative; height: clamp(38px, 3.2vw, 52px); border-radius: 5px;
   background: color-mix(in srgb, var(--panel) 85%, transparent);
   border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
   overflow: hidden;
 }
 .telemetry-plot svg { width: 100%; height: 100%; display: block; stroke: none; fill: none }
+.telemetry-over { fill: color-mix(in srgb, var(--limit) 10%, transparent); stroke: none }
 .telemetry-grid { stroke: var(--line); stroke-width: 1; opacity: .65 }
 .telemetry-zero { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2.5 3; opacity: .55 }
+.telemetry-limit { stroke: var(--limit); stroke-width: 1; stroke-dasharray: 3 2.5; opacity: .85 }
 .telemetry-area { fill: color-mix(in srgb, var(--series-vegam) 12%, transparent); stroke: none }
 .telemetry-trace {
   fill: none; stroke: var(--series-vegam); stroke-width: 1.65;
@@ -129,6 +132,17 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100% }
 .telemetry-time {
   display: flex; justify-content: space-between; padding-left: 35px;
   font-size: 9.5px; line-height: 1; color: var(--muted); margin-top: -1px;
+}
+.telemetry-status {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 10px 5px; border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+  font-size: 10px; line-height: 1.2; color: var(--muted);
+}
+.telemetry-engine { font-weight: 550 }
+.telemetry-solve {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 600; color: var(--text);
 }
 @media (max-width:1249px) {
   .telemetry { display: none !important }
