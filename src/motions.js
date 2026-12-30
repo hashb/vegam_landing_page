@@ -72,7 +72,7 @@ function pallet(parent) {
     board(wood, 1200, 22, Math.abs(z) === 163.75 ? 100 : 145, 0, 133, z)
 }
 
-const beltX = conveyorCenter.x,
+export const beltX = conveyorCenter.x,
   beltY = 440,
   pickupZ = -225,
   pitch = 320
@@ -123,21 +123,20 @@ function place(object, pose) {
   object.rotation.y = pose.rotation
 }
 
-// The head clears both stacks before turning. Its approach and departure
-// are vertical, with zero velocity and acceleration at each contact.
-function travel(a, b, t, clearance) {
-  const across = ramp(t, 0.21, 0.79)
-  const lift = ramp(t, 0, 0.41)
-  const descend = ramp(t, 0.59, 1)
-  return {
-    x: lerp(a.x, b.x, across),
-    z: lerp(a.z, b.z, across),
-    rotation: lerp(a.rotation, b.rotation, across),
-    y: lerp(lerp(a.y, clearance, lift), b.y, descend),
-  }
+export function pose(x, y, z, rotation = 0) {
+  return { x: origin.x + x * mm, y: y * mm, z: origin.z + z * mm, rotation }
 }
+export const pickup = pose(beltX, beltY + 200, pickupZ)
+// Only the two inboard columns are served by this 908 mm reach arm.
+export const slots = Array.from({ length: 4 }, (_, i) =>
+  pose(i % 2 ? -250 : -550, 144 + 200 * (1 + Math.floor(i / 2)), 400, quarterTurn),
+)
+export const moves = [
+  ...slots.map((to, id) => ({ id, from: pickup, to })),
+  ...slots.map((from, id) => ({ id, from, to: pickup })).reverse(),
+]
 
-export function palletize(parent, tool, shadow) {
+export function palletize(parent, tool, shadow, planner) {
   const vacuum = group(tool)
   vacuum.scale.setScalar(headHeight / 0.49)
   vacuumHead(vacuum)
@@ -150,40 +149,29 @@ export function palletize(parent, tool, shadow) {
   cylinder(stand, black, 114, 400, 0, 220, 0, 103)
   cylinder(stand, steel, 124, 20, 0, 430, 0)
   const cartons = Array.from({ length: 4 }, (_, i) => carton(parent, i % 2 === 0))
-  function pose(x, y, z, rotation = 0) {
-    return { x: origin.x + x * mm, y: y * mm, z: origin.z + z * mm, rotation }
-  }
-  const pickup = pose(beltX, beltY + 200, pickupZ)
-  // Only the two inboard columns are served by this 908 mm reach arm.
-  const slots = cartons.map((_, i) =>
-    pose(i % 2 ? -250 : -550, 144 + 200 * (1 + Math.floor(i / 2)), 400, quarterTurn),
-  )
-  const moves = [
-    ...slots.map((to, id) => ({ id, from: pickup, to })),
-    ...slots.map((from, id) => ({ id, from, to: pickup })).reverse(),
-  ]
   return (time, arm) => {
-    const phase = (time / 5.8 + 2.29) % moves.length
-    const step = Math.floor(phase),
-      t = phase - step
-    const { id, from, to } = moves[step]
-    const forward = step < 4
+    const s = planner.stateAt(time)
     // Feed the next carton only after the current one has lifted clear.
     // On the way back, make space before the gripper reaches the belt.
-    const advance = forward ? ramp(t, 0.27, 0.74) : 1 - ramp(t, 0.04, 0.32)
+    const advance =
+      s.kind === 'carry'
+        ? s.forward
+          ? ramp(s.frac, 0.4, 0.9)
+          : 1 - ramp(s.frac, 0.05, 0.45)
+        : s.forward
+          ? 1
+          : 0
     cartons.forEach((obj, i) => {
-      if (i < id) place(obj, slots[i])
-      if (i > id) place(obj, pose(beltX, beltY + 200, pickupZ - pitch * (i - id - advance)))
+      if (i < s.id) place(obj, slots[i])
+      if (i > s.id) place(obj, pose(beltX, beltY + 200, pickupZ - pitch * (i - s.id - advance)))
     })
-    const load = travel(from, to, t / 0.57, 830 * mm)
-    place(cartons[id], load)
-    shadow.set(load.x, -load.z, 0.3)
-    const next = moves[(step + 1) % moves.length].from
-    const head = t < 0.6 ? load : travel(to, next, (t - 0.6) / 0.38, 790 * mm)
+    const active = s.kind === 'carry' ? s.head : s.to
+    place(cartons[s.id], active)
+    shadow.set(active.x, -active.z, 0.3)
     cartons.forEach(({ position, rotation }, i) => {
       footprints[i].set(position.x, position.y - 200 * mm, position.z, rotation.y)
     })
-    footprints[4].set(head.x, head.y, head.z, head.rotation)
-    arm.move(head.x, head.y + headHeight, head.z, head.rotation)
+    footprints[4].set(s.head.x, s.head.y, s.head.z, s.head.rotation)
+    arm.move(s.flange.x, s.flange.y, s.flange.z, s.flange.rotation)
   }
 }

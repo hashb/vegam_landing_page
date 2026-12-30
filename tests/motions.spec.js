@@ -3,8 +3,16 @@ import { readFile } from 'node:fs/promises'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OBB } from 'three/addons/math/OBB.js'
-import { group, robot, origin, mm } from '../src/robot.js'
+import { group, robot, origin, mm, inverseKinematics, forwardKinematics, baseOffset } from '../src/robot.js'
 import { palletize, pedestalHeight, headHeight } from '../src/motions.js'
+import { loadVegam, createRealtimePlanner, JOINT_LIMITS } from '../src/planner.js'
+import { JOINTS } from '../src/telemetry.js'
+
+let vegamPromise
+function getVegam() {
+  if (!vegamPromise) vegamPromise = loadVegam()
+  return vegamPromise
+}
 
 async function load(path) {
   const data = await readFile(new URL('../public/' + path, import.meta.url))
@@ -15,6 +23,7 @@ async function load(path) {
 test('flange reaches every pose and carried cartons stay against the suction pad', async () => {
   const world = new T.Scene()
   const arm = robot(world, await load('cobotta/arm.glb'))
+  const planner = createRealtimePlanner(await getVegam())
   const position = new T.Vector3(),
     orientation = new T.Quaternion()
   const target = new T.Vector3(),
@@ -25,7 +34,7 @@ test('flange reaches every pose and carried cartons stay against the suction pad
     contactError = 0
   const carried = new Set()
   const props = group(world)
-  const animate = palletize(props, group(arm.mount), new T.Vector3())
+  const animate = palletize(props, group(arm.mount), new T.Vector3(), planner)
   arm.elevate(pedestalHeight)
   const boxes = props.children.filter((obj) => obj.name === 'carton')
   const lastPositions = new Map()
@@ -66,9 +75,10 @@ test('pallet dimensions, reach and carton clearance across the complete cycle', 
   const world = new T.Scene()
   const model = await load('cobotta/arm.glb')
   const arm = robot(world, model)
+  const planner = createRealtimePlanner(await getVegam())
   arm.elevate(pedestalHeight)
   const props = group(world)
-  const animate = palletize(props, group(arm.mount), new T.Vector3())
+  const animate = palletize(props, group(arm.mount), new T.Vector3(), planner)
   const pallet = props.getObjectByName('EPAL 1')
   const size = new T.Box3().setFromObject(pallet).getSize(new T.Vector3()).divideScalar(mm)
   expect(size.toArray().map(Math.round)).toEqual([1200, 144, 800])
@@ -114,4 +124,60 @@ test('pallet dimensions, reach and carton clearance across the complete cycle', 
   expect(maxReach).toBeLessThanOrEqual(908)
   expect(maxJointAngle).toBeLessThanOrEqual((150 * Math.PI) / 180)
   expect(maxJump).toBeLessThan(24)
+})
+
+test('realtime vegam.wasm planner solves on the fly, respects limits, and matches FK/IK', async () => {
+  const planner = createRealtimePlanner(await getVegam())
+  const baseY = pedestalHeight + baseOffset
+  const initialSolves = planner.getStats().solveCount
+  expect(initialSolves).toBeGreaterThan(0)
+
+  const maxV = new Array(JOINTS.length).fill(0)
+  const maxA = new Array(JOINTS.length).fill(0)
+  const maxJ = new Array(JOINTS.length).fill(0)
+  let maxFkErr = 0
+  let allFinite = true
+  let withinLimits = true
+
+  for (let k = 0; k <= 36 * 20; k++) {
+    const t = k * 0.05
+    const s = planner.stateAt(t)
+    const qBack = inverseKinematics(s.flange.x, s.flange.y, s.flange.z, s.flange.rotation, baseY)
+    const flangeAgain = forwardKinematics(qBack, baseY)
+    maxFkErr = Math.max(
+      maxFkErr,
+      Math.hypot(
+        flangeAgain.x - s.flange.x,
+        flangeAgain.y - s.flange.y,
+        flangeAgain.z - s.flange.z,
+      ),
+    )
+    for (let j = 0; j < JOINTS.length; j++) {
+      const q = s.q[j]
+      const v = s.qd[j]
+      const a = s.qdd[j]
+      const jk = s.qddd[j]
+      if (![q, v, a, jk].every(Number.isFinite)) allFinite = false
+      const vr = Math.abs(v) / JOINT_LIMITS.velocity[j]
+      const ar = Math.abs(a) / JOINT_LIMITS.acceleration[j]
+      const jr = Math.abs(jk) / JOINT_LIMITS.jerk[j]
+      if (vr > 1.01 || ar > 1.01 || jr > 1.01) withinLimits = false
+      if (vr > maxV[j]) maxV[j] = vr
+      if (ar > maxA[j]) maxA[j] = ar
+      if (jr > maxJ[j]) maxJ[j] = jr
+    }
+  }
+
+  expect(allFinite).toBe(true)
+  expect(withinLimits).toBe(true)
+  expect(maxFkErr).toBeLessThan(1e-12)
+  expect(planner.getStats().solveCount).toBeGreaterThan(initialSolves)
+  expect(maxV[3]).toBe(0)
+  expect(maxA[3]).toBe(0)
+  expect(maxJ[3]).toBe(0)
+  for (const j of [0, 2, 4]) {
+    expect(maxV[j]).toBeGreaterThanOrEqual(0.95)
+    expect(maxA[j]).toBeGreaterThanOrEqual(0.95)
+    expect(maxJ[j]).toBeGreaterThanOrEqual(0.95)
+  }
 })

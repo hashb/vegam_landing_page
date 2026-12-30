@@ -61,6 +61,92 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100% }
 #toggle:hover,#copy:hover { background: var(--soft); color: var(--vegam) }
 #toggle { position: absolute; bottom: 4%; right: max(2%,50% - 692px); color: var(--vegam); background: var(--tint); border-radius: 50% }
 #toggle svg { width: 16px; height: 16px }
+.telemetry {
+  position: absolute; z-index: 1;
+  top: clamp(14px, 3%, 24px);
+  right: max(2%, 50% - 724px);
+  width: clamp(236px, 18.8vw, 296px);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  font-variant-numeric: tabular-nums;
+}
+.telemetry-tabs {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+}
+.telemetry-tabs button {
+  height: 30px; font-size: 11.5px; font-weight: 550; color: var(--muted); gap: 0;
+  border-bottom: 2px solid transparent;
+  transition: color .14s, background-color .14s, border-color .14s;
+}
+.telemetry-tabs button:hover { background: var(--soft); color: var(--text) }
+.telemetry-tabs button[aria-selected=true] {
+  color: var(--vegam); font-weight: 650; border-bottom-color: var(--vegam);
+  background: color-mix(in srgb, var(--tint) 55%, var(--surface));
+}
+.telemetry-tabs button:focus-visible { outline-offset: -3px }
+.telemetry-plots { padding: 8px 10px 7px; display: grid; gap: 6px }
+.telemetry-row { display: grid; gap: 2px }
+.telemetry-meta {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 8px; line-height: 1.2;
+}
+.telemetry-label { font-size: 11px; font-weight: 600; color: var(--text); letter-spacing: -.01em }
+.telemetry-label small { font-size: 10px; font-weight: 450; color: var(--muted); margin-left: 3px }
+.telemetry-value {
+  font-size: 11px; font-weight: 600; color: var(--vegam);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.telemetry-body {
+  display: grid; grid-template-columns: 30px minmax(0, 1fr);
+  gap: 5px; align-items: stretch;
+}
+.telemetry-axis {
+  display: flex; flex-direction: column; justify-content: space-between;
+  text-align: right; font-size: 9.5px; line-height: 1; color: var(--muted); padding: 1px 0;
+}
+.telemetry-axis.has-limit { color: var(--limit); opacity: .9 }
+.telemetry-plot {
+  position: relative; height: clamp(38px, 3.2vw, 52px); border-radius: 5px;
+  background: color-mix(in srgb, var(--panel) 85%, transparent);
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  overflow: hidden;
+}
+.telemetry-plot svg { width: 100%; height: 100%; display: block; stroke: none; fill: none }
+.telemetry-over { fill: color-mix(in srgb, var(--limit) 10%, transparent); stroke: none }
+.telemetry-grid { stroke: var(--line); stroke-width: 1; opacity: .65 }
+.telemetry-zero { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2.5 3; opacity: .55 }
+.telemetry-limit { stroke: var(--limit); stroke-width: 1; stroke-dasharray: 3 2.5; opacity: .85 }
+.telemetry-area { fill: color-mix(in srgb, var(--series-vegam) 12%, transparent); stroke: none }
+.telemetry-trace {
+  fill: none; stroke: var(--series-vegam); stroke-width: 1.65;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.telemetry-dot {
+  position: absolute; right: 1px; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--series-vegam); transform: translateY(-50%);
+  pointer-events: none; box-shadow: 0 0 0 1.5px var(--surface);
+}
+.telemetry-time {
+  display: flex; justify-content: space-between; padding-left: 35px;
+  font-size: 9.5px; line-height: 1; color: var(--muted); margin-top: -1px;
+}
+.telemetry-status {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 10px 5px; border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+  font-size: 10px; line-height: 1.2; color: var(--muted);
+}
+.telemetry-engine { font-weight: 550 }
+.telemetry-solve {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 600; color: var(--text);
+}
+@media (max-width:1249px) {
+  .telemetry { display: none !important }
+}
 
 .cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px }
 article,#applications .card { padding: 22px }
