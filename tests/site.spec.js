@@ -105,25 +105,25 @@ test('the benchmark updates median times and speedups for the chosen parameteriz
   await expect(parameterizer).toHaveValue('constant')
   await expect(page.locator('#output-name')).toHaveText('constant-acceleration')
   await expect(page.locator('#bars div')).toHaveText([
-    'vegam (2nd order)0.176 ms',
-    'TOPPRA C++ (patched)0.270 ms',
-    'TOPPRA C++0.423 ms',
-    'TOPPRA Python3.645 ms',
-    'vegam (3rd order, TOPPRA3)0.621 ms',
-    'vegam (3rd order, zuegig)1.323 ms',
+    'vegam (2nd order)0.072 ms',
+    'TOPPRA C++ (patched)0.120 ms',
+    'TOPPRA C++0.218 ms',
+    'TOPPRA Python1.532 ms',
+    'vegam (3rd order, TOPPRA3)0.992 ms',
+    'vegam (3rd order, zuegig)1.314 ms',
   ])
-  await expect(page.locator('#performance strong')).toHaveText(['2.40× faster', '20.69× faster'])
+  await expect(page.locator('#performance strong')).toHaveText(['3.05× faster', '21.42× faster'])
   await expect(page.getByRole('link', { name: 'TOPPRA C++ (patched)' })).toHaveAttribute(
     'href', 'https://github.com/hashb/toppra/pull/5',
   )
   await parameterizer.selectOption('cubic')
   await expect(page.locator('#output-name')).toHaveText('cubic-spline')
-  await expect(page.locator('#bars span')).toHaveText(['0.167 ms', '0.282 ms', '3.896 ms', '3.043 ms', '0.621 ms', '1.323 ms'])
-  await expect(page.locator('#performance strong')).toHaveText(['23.31× faster', '18.21× faster'])
+  await expect(page.locator('#bars span')).toHaveText(['0.072 ms', '0.124 ms', '0.513 ms', '1.148 ms', '0.992 ms', '1.314 ms'])
+  await expect(page.locator('#performance strong')).toHaveText(['7.09× faster', '15.85× faster'])
   await parameterizer.selectOption('constant')
   await expect(page.locator('#output-name')).toHaveText('constant-acceleration')
-  await expect(page.locator('#bars span')).toHaveText(['0.176 ms', '0.270 ms', '0.423 ms', '3.645 ms', '0.621 ms', '1.323 ms'])
-  await expect(page.locator('#performance strong')).toHaveText(['2.40× faster', '20.69× faster'])
+  await expect(page.locator('#bars span')).toHaveText(['0.072 ms', '0.120 ms', '0.218 ms', '1.532 ms', '0.992 ms', '1.314 ms'])
+  await expect(page.locator('#performance strong')).toHaveText(['3.05× faster', '21.42× faster'])
 })
 
 test('application cards link to six distinct vegam demos', async ({ page }) => {
