@@ -133,7 +133,7 @@
       <div>
         <h2>Faster than TOPPRA on UR5e paths</h2>
         <p>On the same waypoints, vegam computed trajectories <strong id="cpp-ratio">2.36× faster</strong> than TOPPRA C++ and <strong id="python-ratio">28.20× faster</strong> than TOPPRA Python.</p>
-        <p class="note">The four second-order implementations used TOPPRA with constant-acceleration output and default joint-limit constraints on the same three UR5e moves. The bottom two rows also limit jerk to ±200 rad/s³. TOPPRA3 times the same path. zuegig chooses its own motion between the waypoints, which takes longer to compute but made these moves 8–13% shorter.</p>
+        <p class="note">The four second-order implementations used TOPPRA with constant-acceleration output and default joint-limit constraints on the same three UR5e moves. The third-order planners solve a harder problem, because they also limit jerk to ±200 rad/s³. TOPPRA3 times the same path. zuegig chooses its own motion between the waypoints, which takes longer to compute but made these moves 8–13% shorter.</p>
         <p class="note">We skipped Ruckig since we don’t have access to Ruckig Pro with intermediate waypoint support, and the open-source version sends intermediate waypoints to the cloud, which adds latency. Additionally, unlike vegam’s TOPPRA and TOPPRA3, Ruckig reshapes the path instead of timing a fixed one and doesn’t handle tool, torque, or custom constraints.</p>
         <a class="more" href="https://demos.vegam.fyi/benchmarks/#speed">Explore benchmarks <svg><use href="#external"/></svg></a>
       </div>

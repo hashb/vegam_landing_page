@@ -21,22 +21,36 @@ function label(name) {
   return link
 }
 
+// The jerk-limited planners solve a harder problem, so each order gets its own box.
+const orders = [
+  ['second', '2nd order', 'no jerk limit', [
+    ['vegam TOPPRA', 'vegam'],
+    ['TOPPRA C++ (patched)', 'patched'],
+    ['TOPPRA C++', 'cpp'],
+    ['TOPPRA Python', 'python'],
+  ]],
+  ['third', '3rd order', 'limits jerk', [
+    ['vegam TOPPRA3', 'toppra3'],
+    ['vegam zuegig', 'zuegig'],
+  ]],
+]
+function element(tag, className, ...children) {
+  const node = document.createElement(tag)
+  node.className = className
+  node.append(...children)
+  return node
+}
+
 const max = Math.max(...Object.values(times))
-for (const [name, key, cls] of [
-  ['vegam (2nd order)', 'vegam', 'vegam'],
-  ['TOPPRA C++ (patched)', 'patched', ''],
-  ['TOPPRA C++', 'cpp', ''],
-  ['TOPPRA Python', 'python', ''],
-  ['vegam (3rd order, TOPPRA3)', 'toppra3', 'vegam third-order'],
-  ['vegam (3rd order, zuegig)', 'zuegig', 'vegam'],
-]) {
-  const row = document.createElement('div')
-  if (cls) row.className = cls
-  row.style.setProperty('--value', (100 * times[key]) / max + '%')
-  const value = document.createElement('span')
-  value.textContent = times[key].toFixed(3) + ' ms'
-  row.append(label(name), value)
-  document.querySelector('#bars').append(row)
+for (const [order, name, note, engines] of orders) {
+  const rows = engines.map(([engine, key]) => {
+    const row = element('div', engine.startsWith('vegam') ? 'bar vegam' : 'bar',
+      label(engine), element('span', '', times[key].toFixed(3) + ' ms'))
+    row.style.setProperty('--value', (100 * times[key]) / max + '%')
+    return row
+  })
+  const rail = element('p', 'rail', element('b', '', name), ' ' + note)
+  document.querySelector('#bars').append(element('div', 'order ' + order, rail, element('div', 'rows', ...rows)))
 }
 for (const key of ['cpp', 'python']) {
   document.querySelector(`#${key}-ratio`).textContent = (times[key] / times.vegam).toFixed(2) + '× faster'

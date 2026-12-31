@@ -101,14 +101,14 @@ test('theme follows the system and remembers a manual override', async ({ page }
 
 test('the benchmark shows the median times and speedups', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('#bars div')).toHaveText([
-    'vegam (2nd order)0.119 ms',
+  await expect(page.locator('#bars .order.second .bar')).toHaveText([
+    'vegam TOPPRA0.119 ms',
     'TOPPRA C++ (patched)0.208 ms',
     'TOPPRA C++0.282 ms',
     'TOPPRA Python3.365 ms',
-    'vegam (3rd order, TOPPRA3)0.515 ms',
-    'vegam (3rd order, zuegig)1.188 ms',
   ])
+  await expect(page.locator('#bars .order.third .bar')).toHaveText(['vegam TOPPRA30.515 ms', 'vegam zuegig1.188 ms'])
+  await expect(page.locator('#bars .rail')).toHaveText(['2nd order no jerk limit', '3rd order limits jerk'])
   await expect(page.locator('#performance strong')).toHaveText(['2.36× faster', '28.20× faster'])
   await expect(page.getByRole('link', { name: 'TOPPRA C++ (patched)' })).toHaveAttribute(
     'href', 'https://github.com/hashb/toppra/pull/5',
