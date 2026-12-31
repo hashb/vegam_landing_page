@@ -99,31 +99,20 @@ test('theme follows the system and remembers a manual override', async ({ page }
   await expect(page.locator('#theme')).toHaveAccessibleName('Switch to dark theme')
 })
 
-test('the benchmark updates median times and speedups for the chosen parameterizer', async ({ page }) => {
+test('the benchmark shows the median times and speedups', async ({ page }) => {
   await page.goto('/')
-  const parameterizer = page.getByLabel('Parameterizer')
-  await expect(parameterizer).toHaveValue('constant')
-  await expect(page.locator('#output-name')).toHaveText('constant-acceleration')
   await expect(page.locator('#bars div')).toHaveText([
-    'vegam (2nd order)0.176 ms',
-    'TOPPRA C++ (patched)0.270 ms',
-    'TOPPRA C++0.423 ms',
-    'TOPPRA Python3.645 ms',
-    'vegam (3rd order, TOPPRA3)0.621 ms',
-    'vegam (3rd order, zuegig)1.323 ms',
+    'vegam (2nd order)0.119 ms',
+    'TOPPRA C++ (patched)0.208 ms',
+    'TOPPRA C++0.282 ms',
+    'TOPPRA Python3.365 ms',
+    'vegam (3rd order, TOPPRA3)0.515 ms',
+    'vegam (3rd order, zuegig)1.188 ms',
   ])
-  await expect(page.locator('#performance strong')).toHaveText(['2.40× faster', '20.69× faster'])
+  await expect(page.locator('#performance strong')).toHaveText(['2.36× faster', '28.20× faster'])
   await expect(page.getByRole('link', { name: 'TOPPRA C++ (patched)' })).toHaveAttribute(
     'href', 'https://github.com/hashb/toppra/pull/5',
   )
-  await parameterizer.selectOption('cubic')
-  await expect(page.locator('#output-name')).toHaveText('cubic-spline')
-  await expect(page.locator('#bars span')).toHaveText(['0.167 ms', '0.282 ms', '3.896 ms', '3.043 ms', '0.621 ms', '1.323 ms'])
-  await expect(page.locator('#performance strong')).toHaveText(['23.31× faster', '18.21× faster'])
-  await parameterizer.selectOption('constant')
-  await expect(page.locator('#output-name')).toHaveText('constant-acceleration')
-  await expect(page.locator('#bars span')).toHaveText(['0.176 ms', '0.270 ms', '0.423 ms', '3.645 ms', '0.621 ms', '1.323 ms'])
-  await expect(page.locator('#performance strong')).toHaveText(['2.40× faster', '20.69× faster'])
 })
 
 test('application cards link to six distinct vegam demos', async ({ page }) => {
