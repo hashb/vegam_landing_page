@@ -1,8 +1,8 @@
-// Median compute_ms for cubic spline, constant acceleration, and 3rd-order quintic (TOPPRA3),
+// Median compute_ms for cubic spline, constant acceleration, and the jerk-limited TOPPRA3 and zuegig,
 // pooled over the three UR5e paths.
 // https://demos.vegam.fyi/benchmarks/ur5e/results/apple-silicon/scaling.csv
 const runs = '300 runs in a Linux VM on Apple silicon · vegam v0.0.7'
-const toppra3 = 0.620646
+const thirdOrder = { toppra3: 0.620646, zuegig: 3.0604645 }
 const datasets = {
   cubic: {
     label: 'cubic-spline',
@@ -43,7 +43,8 @@ const rows = [
   ['TOPPRA C++ (patched)', 'patched', ''],
   ['TOPPRA C++', 'cpp', ''],
   ['TOPPRA Python', 'python', ''],
-  ['vegam (3rd order, quintic)', 'toppra3', 'vegam third-order'],
+  ['vegam (3rd order, TOPPRA3)', 'toppra3', 'vegam third-order'],
+  ['vegam (3rd order, zuegig)', 'zuegig', 'vegam'],
 ].map(([name, key, cls]) => {
   const row = document.createElement('div')
   if (cls) row.className = cls
@@ -59,7 +60,7 @@ function render() {
   document.querySelector('#scale-note').textContent = data.scaleNote
   document.querySelector('#cpp-ratio').textContent = (data.cpp / data.vegam).toFixed(2) + '× faster'
   document.querySelector('#python-ratio').textContent = (data.python / data.vegam).toFixed(2) + '× faster'
-  const valueOf = (key) => (key === 'toppra3' ? toppra3 : data[key])
+  const valueOf = (key) => thirdOrder[key] ?? data[key]
   const max = Math.max(...rows.map(({ key }) => valueOf(key)))
   for (const { row, value, key } of rows) {
     const val = valueOf(key)
