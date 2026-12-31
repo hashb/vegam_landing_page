@@ -5,14 +5,14 @@ import { floor, pixels } from './ink.js'
 import { palletize, pedestalHeight, palletCenter, conveyorCenter } from './motions.js'
 import { loadVegam, createRealtimePlanner } from './planner.js'
 
-export async function createScene(canvas) {
+export async function createScene(canvas, plannerName) {
   // Create the renderer first so the model and wasm aren't downloaded without WebGL.
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
   const [model, vegam] = await Promise.all([
     new GLTFLoader().loadAsync(import.meta.env.BASE_URL + 'cobotta/arm.glb'),
     loadVegam(),
   ])
-  const planner = createRealtimePlanner(vegam)
+  const planner = createRealtimePlanner(vegam, plannerName)
   const world = new T.Scene()
   const ground = floor({ origin, scale, pallet: palletCenter, conveyor: conveyorCenter })
   world.add(ground.mesh)

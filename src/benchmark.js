@@ -1,26 +1,12 @@
-// Median compute_ms for cubic spline, constant acceleration, and 3rd-order quintic (TOPPRA3),
-// pooled over the three UR5e paths.
-// https://demos.vegam.fyi/benchmarks/ur5e/results/m4-max/scaling.csv
-const toppra3 = 1.388271
-const datasets = {
-  cubic: {
-    label: 'cubic-spline',
-    scaleNote: '60 runs on an Apple M4 Max · vegam v0.0.6 · Log scale, lower is faster',
-    log: true,
-    vegam: 0.1543335,
-    patched: 0.2615,
-    python: 2.483584,
-    cpp: 3.8315205,
-  },
-  constant: {
-    label: 'constant-acceleration',
-    scaleNote: '60 runs on an Apple M4 Max · vegam v0.0.6 · Lower is faster',
-    log: false,
-    vegam: 0.1542705,
-    patched: 0.2519375,
-    python: 2.925354,
-    cpp: 0.423146,
-  },
+// Median compute_ms pooled over the three UR5e paths. TOPPRA3 and zuegig also limit jerk.
+// https://demos.vegam.fyi/benchmarks/ur5e/results/apple-silicon/scaling.csv
+const times = {
+  vegam: 0.119354,
+  patched: 0.2082075,
+  cpp: 0.281562,
+  python: 3.365497,
+  toppra3: 0.515396,
+  zuegig: 1.187813,
 }
 
 // The patched build replaces repeated dense factorizations in the spline fit
@@ -35,38 +21,38 @@ function label(name) {
   return link
 }
 
-const output = document.querySelector('#output')
-const bars = document.querySelector('#bars')
-const rows = [
-  ['vegam (2nd order)', 'vegam', 'vegam'],
-  ['TOPPRA C++ (patched)', 'patched', ''],
-  ['TOPPRA C++', 'cpp', ''],
-  ['TOPPRA Python', 'python', ''],
-  ['vegam (3rd order, quintic)', 'toppra3', 'vegam third-order'],
-].map(([name, key, cls]) => {
-  const row = document.createElement('div')
-  if (cls) row.className = cls
-  const value = document.createElement('span')
-  row.append(label(name), value)
-  bars.append(row)
-  return { row, value, key }
-})
-
-function render() {
-  const data = datasets[output.value]
-  document.querySelector('#output-name').textContent = data.label
-  document.querySelector('#scale-note').textContent = data.scaleNote
-  document.querySelector('#cpp-ratio').textContent = (data.cpp / data.vegam).toFixed(2) + '× faster'
-  document.querySelector('#python-ratio').textContent = (data.python / data.vegam).toFixed(2) + '× faster'
-  const valueOf = (key) => (key === 'toppra3' ? toppra3 : data[key])
-  const max = Math.max(...rows.map(({ key }) => valueOf(key)))
-  for (const { row, value, key } of rows) {
-    const val = valueOf(key)
-    const pct = data.log ? (100 * Math.log(val / 0.05)) / Math.log(max / 0.05) : (100 * val) / max
-    row.style.setProperty('--value', pct + '%')
-    value.textContent = val.toFixed(3) + ' ms'
-  }
+// The jerk-limited planners solve a harder problem, so each order gets its own box.
+const orders = [
+  ['second', '2nd order', 'no jerk limit', [
+    ['vegam TOPPRA', 'vegam'],
+    ['TOPPRA C++ (patched)', 'patched'],
+    ['TOPPRA C++', 'cpp'],
+    ['TOPPRA Python', 'python'],
+  ]],
+  ['third', '3rd order', 'limits jerk', [
+    ['vegam TOPPRA3', 'toppra3'],
+    ['vegam zuegig', 'zuegig'],
+  ]],
+]
+function element(tag, className, ...children) {
+  const node = document.createElement(tag)
+  node.className = className
+  node.append(...children)
+  return node
 }
-output.addEventListener('change', render)
-render()
+
+const max = Math.max(...Object.values(times))
+for (const [order, name, note, engines] of orders) {
+  const rows = engines.map(([engine, key]) => {
+    const row = element('div', engine.startsWith('vegam') ? 'bar vegam' : 'bar',
+      label(engine), element('span', '', times[key].toFixed(3) + ' ms'))
+    row.style.setProperty('--value', (100 * times[key]) / max + '%')
+    return row
+  })
+  const rail = element('p', 'rail', element('b', '', name), ' ' + note)
+  document.querySelector('#bars').append(element('div', 'order ' + order, rail, element('div', 'rows', ...rows)))
+}
+for (const key of ['cpp', 'python']) {
+  document.querySelector(`#${key}-ratio`).textContent = (times[key] / times.vegam).toFixed(2) + '× faster'
+}
 document.querySelector('#timings').hidden = false

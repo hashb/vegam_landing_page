@@ -1,4 +1,4 @@
-import { JOINT_LIMITS } from './planner.js'
+import { JOINT_LIMITS, PLANNERS } from './planner.js'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const MINUS = '−'
@@ -223,7 +223,8 @@ export function createTelemetry(root, planner) {
   panel.append(timeAxis)
 
   const status = el('div', 'telemetry-status')
-  status.append(el('span', 'telemetry-engine', 'vegam TOPPRA3 · live'))
+  const engine = el('span', 'telemetry-engine')
+  status.append(engine)
   const solveOut = el('output', 'telemetry-solve', '')
   solveOut.id = 'telemetry-solve'
   status.append(solveOut)
@@ -261,6 +262,8 @@ export function createTelemetry(root, planner) {
       row.value.textContent = formatValue(lastVal, row.ch.decimals)
     }
     const stats = planner.getStats()
+    const engineText = `vegam ${PLANNERS[stats.planner]} · live`
+    if (engine.textContent !== engineText) engine.textContent = engineText
     solveOut.textContent = `${stats.lastSolveMs.toFixed(1)} ms`
     solveOut.title = `Last live WASM solve · ${stats.solveCount} solves · ${Math.round(stats.lastLimitRatio * 100)}% limit`
   }

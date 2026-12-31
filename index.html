@@ -93,6 +93,10 @@
         <img id="poster" src="/cobotta/palletizing.webp" alt="COBOTTA PRO 900 stacking cartons on a pallet">
         <canvas hidden role="img" aria-label="COBOTTA PRO 900 stacking cartons on a pallet"></canvas>
         <button hidden id="toggle" aria-label="Pause animation"><svg aria-hidden="true"><use href="#pause"/></svg></button>
+        <div hidden id="planners" role="group" aria-label="Planner">
+          <button type="button" value="toppra3" aria-pressed="true" title="Times a fixed path with rounded corners">TOPPRA3</button>
+          <button type="button" value="zuegig" aria-pressed="false" title="Chooses the motion between the waypoints">zuegig</button>
+        </div>
       </figure>
       <aside id="telemetry" class="telemetry card" hidden aria-label="Live joint kinematics"></aside>
     </section>
@@ -128,24 +132,14 @@
     <section id="performance" class="split">
       <div>
         <h2>Faster than TOPPRA on UR5e paths</h2>
-        <p>Using each library’s default grid, vegam computed trajectories <strong id="cpp-ratio">2.74× faster</strong> than TOPPRA C++ and <strong id="python-ratio">18.96× faster</strong> than TOPPRA Python.</p>
-        <p class="note">The four second-order implementations used TOPPRA with <span id="output-name">constant-acceleration</span> output and default joint-limit constraints on the same three UR5e moves. The bottom row shows vegam’s jerk-limited TOPPRA3 (±200 rad/s³) with quintic-spline output and continuous limit enforcement.</p>
-        <p class="note">We skipped Ruckig since we don’t have access to Ruckig Pro with intermediate waypoint support, and the open-source version sends intermediate waypoints to the cloud, which adds latency. Additionally, unlike vegam, Ruckig reshapes the path instead of timing a fixed one and doesn’t handle tool, torque, or custom constraints.</p>
+        <p>On the same waypoints, vegam computed trajectories <strong id="cpp-ratio">2.36× faster</strong> than TOPPRA C++ and <strong id="python-ratio">28.20× faster</strong> than TOPPRA Python.</p>
+        <p class="note">The four second-order implementations used TOPPRA with constant-acceleration output and default joint-limit constraints on the same three UR5e moves. The third-order planners solve a harder problem, because they also limit jerk to ±200 rad/s³. TOPPRA3 times the same path. zuegig chooses its own motion between the waypoints, which takes longer to compute but made these moves 8–13% shorter.</p>
+        <p class="note">We skipped Ruckig since we don’t have access to Ruckig Pro with intermediate waypoint support, and the open-source version sends intermediate waypoints to the cloud, which adds latency. Additionally, unlike vegam’s TOPPRA and TOPPRA3, Ruckig reshapes the path instead of timing a fixed one and doesn’t handle tool, torque, or custom constraints.</p>
         <a class="more" href="https://demos.vegam.fyi/benchmarks/#speed">Explore benchmarks <svg><use href="#external"/></svg></a>
       </div>
       <figure id="timings" class="card" hidden>
-        <div class="timings-head">
-          <div>
-            <figcaption>Median compute time</figcaption>
-            <p id="scale-note">60 runs on an Apple M4 Max · vegam v0.0.6 · Lower is faster</p>
-          </div>
-          <label class="output-picker">Parameterizer
-            <select id="output">
-              <option value="constant" selected>Constant acceleration</option>
-              <option value="cubic">Cubic spline</option>
-            </select>
-          </label>
-        </div>
+        <figcaption>Median compute time</figcaption>
+        <p>300 runs in a Linux VM on Apple silicon · vegam v0.0.7 · Lower is faster</p>
         <div id="bars"></div>
       </figure>
     </section>
