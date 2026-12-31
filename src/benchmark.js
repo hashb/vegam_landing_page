@@ -2,7 +2,7 @@
 // pooled over the three UR5e paths.
 // https://demos.vegam.fyi/benchmarks/ur5e/results/apple-silicon/scaling.csv
 const runs = '300 runs in a Linux VM on Apple silicon · vegam v0.0.7'
-const thirdOrder = { toppra3: 0.620646, zuegig: 3.0604645 }
+const thirdOrder = { toppra3: 0.620646, zuegig: 1.322961 }
 const datasets = {
   cubic: {
     label: 'cubic-spline',

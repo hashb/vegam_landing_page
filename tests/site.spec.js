@@ -110,7 +110,7 @@ test('the benchmark updates median times and speedups for the chosen parameteriz
     'TOPPRA C++0.423 ms',
     'TOPPRA Python3.645 ms',
     'vegam (3rd order, TOPPRA3)0.621 ms',
-    'vegam (3rd order, zuegig)3.060 ms',
+    'vegam (3rd order, zuegig)1.323 ms',
   ])
   await expect(page.locator('#performance strong')).toHaveText(['2.40× faster', '20.69× faster'])
   await expect(page.getByRole('link', { name: 'TOPPRA C++ (patched)' })).toHaveAttribute(
@@ -118,11 +118,11 @@ test('the benchmark updates median times and speedups for the chosen parameteriz
   )
   await parameterizer.selectOption('cubic')
   await expect(page.locator('#output-name')).toHaveText('cubic-spline')
-  await expect(page.locator('#bars span')).toHaveText(['0.167 ms', '0.282 ms', '3.896 ms', '3.043 ms', '0.621 ms', '3.060 ms'])
+  await expect(page.locator('#bars span')).toHaveText(['0.167 ms', '0.282 ms', '3.896 ms', '3.043 ms', '0.621 ms', '1.323 ms'])
   await expect(page.locator('#performance strong')).toHaveText(['23.31× faster', '18.21× faster'])
   await parameterizer.selectOption('constant')
   await expect(page.locator('#output-name')).toHaveText('constant-acceleration')
-  await expect(page.locator('#bars span')).toHaveText(['0.176 ms', '0.270 ms', '0.423 ms', '3.645 ms', '0.621 ms', '3.060 ms'])
+  await expect(page.locator('#bars span')).toHaveText(['0.176 ms', '0.270 ms', '0.423 ms', '3.645 ms', '0.621 ms', '1.323 ms'])
   await expect(page.locator('#performance strong')).toHaveText(['2.40× faster', '20.69× faster'])
 })
 
