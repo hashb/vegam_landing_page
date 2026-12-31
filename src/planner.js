@@ -5,15 +5,24 @@ const DOF = 6
 const SAMPLE_DT = 0.005
 const DWELL = 0.16
 const BLEND_TOL = 0.04
+// How far zuegig may leave the straight lines between the waypoints (rad). It has to
+// reach every corner, so it needs more room than the blends to keep up its speed.
+const ZUEGIG_DEVIATION = 0.12
+// Waypoints above each carton position. The lower one for zuegig keeps the lift
+// straight next to the other cartons.
+const LIFT = [220 * mm]
+const ZUEGIG_LIFT = [110 * mm, 220 * mm]
 const CARRY_CLEARANCE = 860 * mm
 const RETURN_CLEARANCE = 800 * mm
 const ZERO6 = new Float64Array(DOF)
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
 
+export const PLANNERS = { toppra3: 'TOPPRA3', zuegig: 'zuegig' }
+
 export const JOINT_LIMITS = {
   // COBOTTA PRO 900 URDF mechanical position limits (rad)
   position: [4.712, 2.618, 2.618, 4.712, 2.618, 6.283],
-  // Joint limits enforced live by vegam TOPPRA3
+  // Joint limits enforced live by both planners
   velocity: [1.8, 1.5, 1.8, 2.5, 2.0, 2.2],
   acceleration: [7.0, 6.0, 7.5, 10.0, 8.0, 9.0],
   jerk: [55, 50, 65, 90, 70, 80],
@@ -39,22 +48,23 @@ function ikPose(p, baseY) {
   return inverseKinematics(p.x, p.y + headHeight, p.z, p.rotation, baseY)
 }
 
-function moveWaypoints(from, to, clearance, baseY) {
-  const liftFrom = { ...from, y: Math.min(clearance, from.y + 220 * mm) }
-  const aboveFrom = { ...from, y: clearance }
-  const aboveTo = { ...to, y: clearance }
-  const dropTo = { ...to, y: Math.min(clearance, to.y + 220 * mm) }
+function moveWaypoints(from, to, clearance, baseY, lift = LIFT) {
+  const above = (p) => lift.filter((h) => p.y + h < clearance - 1e-3).map((h) => ({ ...p, y: p.y + h }))
   const mid = {
     x: (from.x + to.x) / 2,
     y: clearance,
     z: (from.z + to.z) / 2,
     rotation: (from.rotation + to.rotation) / 2,
   }
-  const pts = [from]
-  if (liftFrom.y < clearance - 1e-3) pts.push(liftFrom)
-  pts.push(aboveFrom, mid, aboveTo)
-  if (dropTo.y < clearance - 1e-3) pts.push(dropTo)
-  pts.push(to)
+  const pts = [
+    from,
+    ...above(from),
+    { ...from, y: clearance },
+    mid,
+    { ...to, y: clearance },
+    ...above(to).reverse(),
+    to,
+  ]
   return pts.map((p) => ikPose(p, baseY))
 }
 
@@ -90,16 +100,34 @@ function computePositionRanges(baseY) {
   })
 }
 
-function planSegment(vegam, from, to, clearance, baseY) {
-  const wps = moveWaypoints(from, to, clearance, baseY)
-  const path = vegam.Path.blendedWaypoints(wps.flat(), DOF, BLEND_TOL)
+// planWaypoints() does not report this, so measure it on the samples.
+function peakLimitRatio(smp) {
+  let peak = 0
+  for (const [values, limits] of [
+    [smp.qd, JOINT_LIMITS.velocity],
+    [smp.qdd, JOINT_LIMITS.acceleration],
+    [smp.qddd, JOINT_LIMITS.jerk],
+  ]) {
+    for (let i = 0; i < values.length; i++) peak = Math.max(peak, Math.abs(values[i]) / limits[i % DOF])
+  }
+  return peak
+}
+
+function planSegment(vegam, planner, from, to, clearance, baseY) {
+  const lift = planner === 'zuegig' ? ZUEGIG_LIFT : LIFT
+  const wps = moveWaypoints(from, to, clearance, baseY, lift).flat()
+  // TOPPRA3 times a path with rounded corners. zuegig passes through every waypoint
+  // and chooses the motion between them.
+  const path = planner === 'toppra3' ? vegam.Path.blendedWaypoints(wps, DOF, BLEND_TOL) : null
   const constraints = new vegam.Constraints()
   let result = null
   try {
     constraints.jointVelocity(JOINT_LIMITS.velocity)
     constraints.jointAcceleration(JOINT_LIMITS.acceleration)
     constraints.jointJerk(JOINT_LIMITS.jerk)
-    result = vegam.plan(path, constraints, { algorithm: 'toppra3', enforcement: true })
+    result = path
+      ? vegam.plan(path, constraints, { algorithm: 'toppra3', enforcement: true })
+      : vegam.planWaypoints(wps, DOF, constraints, { maxPathDeviation: ZUEGIG_DEVIATION })
     if (!result.ok) {
       throw new Error(`vegam plan failed: ${result.status} ${result.message}`)
     }
@@ -107,13 +135,13 @@ function planSegment(vegam, from, to, clearance, baseY) {
     return {
       duration: result.duration,
       computeMs: result.computeTime * 1000,
-      maxLimitRatio: result.maxLimitRatio ?? 1,
+      maxLimitRatio: result.maxLimitRatio ?? peakLimitRatio(smp),
       smp,
     }
   } finally {
     result?.trajectory?.delete()
     constraints.delete()
-    path.delete()
+    path?.delete()
   }
 }
 
@@ -157,7 +185,7 @@ function evalSegment(seg, time) {
   return { q, qd, qdd, qddd }
 }
 
-export function createRealtimePlanner(vegam) {
+export function createRealtimePlanner(vegam, planner = 'toppra3') {
   const baseY = pedestalHeight + baseOffset
   const positionRanges = computePositionRanges(baseY)
   const segments = []
@@ -167,6 +195,7 @@ export function createRealtimePlanner(vegam) {
   let lastSolveMs = 0
   let solveCount = 0
   let lastLimitRatio = 0
+  let lastPlanner = planner
 
   function appendNextSegment() {
     const step = nextStep
@@ -177,7 +206,8 @@ export function createRealtimePlanner(vegam) {
 
     let seg
     if (nextPhase === 0) {
-      const planned = planSegment(vegam, from, to, CARRY_CLEARANCE, baseY)
+      const planned = planSegment(vegam, planner, from, to, CARRY_CLEARANCE, baseY)
+      lastPlanner = planner
       lastSolveMs = planned.computeMs
       solveCount++
       lastLimitRatio = planned.maxLimitRatio
@@ -214,7 +244,8 @@ export function createRealtimePlanner(vegam) {
         nextStep = (nextStep + 1) % moves.length
       }
     } else if (nextPhase === 2) {
-      const planned = planSegment(vegam, to, next, RETURN_CLEARANCE, baseY)
+      const planned = planSegment(vegam, planner, to, next, RETURN_CLEARANCE, baseY)
+      lastPlanner = planner
       lastSolveMs = planned.computeMs
       solveCount++
       lastLimitRatio = planned.maxLimitRatio
@@ -259,7 +290,7 @@ export function createRealtimePlanner(vegam) {
     }
   }
 
-  // Pre-roll through step 2 carry so t=0 opens mid-cycle with >5s of real TOPPRA3 history.
+  // Pre-roll through step 2 carry so t=0 opens mid-cycle with >5s of real history.
   let step2Carry = null
   while (!step2Carry) {
     const seg = appendNextSegment()
@@ -321,8 +352,13 @@ export function createRealtimePlanner(vegam) {
   }
 
   function getStats() {
-    return { lastSolveMs, solveCount, lastLimitRatio }
+    return { lastSolveMs, solveCount, lastLimitRatio, planner: lastPlanner }
   }
 
-  return { stateAt, sampleChannel, advanceTo, positionRanges, getStats }
+  // Takes effect with the next move. The arm finishes the current one as planned.
+  function setPlanner(name) {
+    planner = name
+  }
+
+  return { setPlanner, stateAt, sampleChannel, advanceTo, positionRanges, getStats }
 }

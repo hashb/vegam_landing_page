@@ -79,6 +79,7 @@ test('the static palletizer remains usable without WebGL', async ({ page }) => {
   })
   await page.goto('/')
   await expect(page.locator('#toggle')).toBeHidden()
+  await expect(page.locator('#planners')).toBeHidden()
   await expect(page.locator('#telemetry')).toBeHidden()
   await expect(page.locator('#poster')).toBeVisible()
   await expect.poll(() => page.locator('#poster').evaluate((p) => p.naturalWidth)).toBeGreaterThan(0)
@@ -104,24 +105,24 @@ test('the benchmark updates median times and speedups for the chosen parameteriz
   await expect(parameterizer).toHaveValue('constant')
   await expect(page.locator('#output-name')).toHaveText('constant-acceleration')
   await expect(page.locator('#bars div')).toHaveText([
-    'vegam (2nd order)0.154 ms',
-    'TOPPRA C++ (patched)0.252 ms',
+    'vegam (2nd order)0.176 ms',
+    'TOPPRA C++ (patched)0.270 ms',
     'TOPPRA C++0.423 ms',
-    'TOPPRA Python2.925 ms',
-    'vegam (3rd order, quintic)1.388 ms',
+    'TOPPRA Python3.645 ms',
+    'vegam (3rd order, quintic)0.621 ms',
   ])
-  await expect(page.locator('#performance strong')).toHaveText(['2.74× faster', '18.96× faster'])
+  await expect(page.locator('#performance strong')).toHaveText(['2.40× faster', '20.69× faster'])
   await expect(page.getByRole('link', { name: 'TOPPRA C++ (patched)' })).toHaveAttribute(
     'href', 'https://github.com/hashb/toppra/pull/5',
   )
   await parameterizer.selectOption('cubic')
   await expect(page.locator('#output-name')).toHaveText('cubic-spline')
-  await expect(page.locator('#bars span')).toHaveText(['0.154 ms', '0.262 ms', '3.832 ms', '2.484 ms', '1.388 ms'])
-  await expect(page.locator('#performance strong')).toHaveText(['24.83× faster', '16.09× faster'])
+  await expect(page.locator('#bars span')).toHaveText(['0.167 ms', '0.282 ms', '3.896 ms', '3.043 ms', '0.621 ms'])
+  await expect(page.locator('#performance strong')).toHaveText(['23.31× faster', '18.21× faster'])
   await parameterizer.selectOption('constant')
   await expect(page.locator('#output-name')).toHaveText('constant-acceleration')
-  await expect(page.locator('#bars span')).toHaveText(['0.154 ms', '0.252 ms', '0.423 ms', '2.925 ms', '1.388 ms'])
-  await expect(page.locator('#performance strong')).toHaveText(['2.74× faster', '18.96× faster'])
+  await expect(page.locator('#bars span')).toHaveText(['0.176 ms', '0.270 ms', '0.423 ms', '3.645 ms', '0.621 ms'])
+  await expect(page.locator('#performance strong')).toHaveText(['2.40× faster', '20.69× faster'])
 })
 
 test('application cards link to six distinct vegam demos', async ({ page }) => {
@@ -227,4 +228,50 @@ test('telemetry hides when there is not enough space', async ({ page }) => {
   await expect(telemetry).toBeVisible()
   const d = await telemetry.locator('.telemetry-trace').first().getAttribute('d')
   expect(d).toMatch(/^M[\d.-]+ [\d.-]+L/)
+})
+
+test('the hero switches between TOPPRA3 and zuegig', async ({ page }) => {
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'warning' && message.text().includes('palletizer')) errors.push(message.text())
+  })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const planners = page.getByRole('group', { name: 'Planner' })
+  const toppra3 = planners.getByRole('button', { name: 'TOPPRA3' })
+  const zuegig = planners.getByRole('button', { name: 'zuegig' })
+  const engine = page.locator('.telemetry-engine')
+  await expect(toppra3).toHaveAttribute('aria-pressed', 'true')
+  await expect(engine).toHaveText('vegam TOPPRA3 · live')
+  await zuegig.click()
+  await expect(zuegig).toHaveAttribute('aria-pressed', 'true')
+  await expect(toppra3).toHaveAttribute('aria-pressed', 'false')
+  await expect(page).toHaveURL(/\?planner=zuegig$/)
+  // The arm finishes the current move first
+  await expect(engine).toHaveText('vegam zuegig · live', { timeout: 20_000 })
+  await page.reload()
+  await expect(zuegig).toHaveAttribute('aria-pressed', 'true')
+  await expect(engine).toHaveText('vegam zuegig · live')
+  await toppra3.click()
+  await expect(page).not.toHaveURL(/planner/)
+  await expect(engine).toHaveText('vegam TOPPRA3 · live', { timeout: 20_000 })
+  expect(errors).toEqual([])
+})
+
+test('the planner switch stays clear of the other controls', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const width of [1440, 1024, 768, 375, 320]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/')
+    const planners = page.locator('#planners')
+    await expect(planners).toBeVisible()
+    const box = await planners.boundingBox()
+    const toggle = await page.locator('#toggle').boundingBox()
+    const intro = await page.locator('.intro').boundingBox()
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(width)
+    expect(box.x + box.width <= toggle.x || box.x >= toggle.x + toggle.width).toBe(true)
+    expect(box.x >= intro.x + intro.width || box.y >= intro.y + intro.height).toBe(true)
+  }
 })

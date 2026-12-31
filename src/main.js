@@ -46,6 +46,15 @@ const toggle = $('#toggle')
 const telemetryEl = $('#telemetry')
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 let playing = !motion.matches
+
+// ?planner=zuegig opens the page with zuegig, like the demos.
+const planners = $('#planners')
+let planner = new URLSearchParams(location.search).get('planner') === 'zuegig' ? 'zuegig' : 'toppra3'
+function choosePlanner(name) {
+  planner = name
+  for (const button of planners.children) button.setAttribute('aria-pressed', button.value === name)
+  scene?.planner.setPlanner(name)
+}
 // Track mouse movement across the viewport so there's no jump at the canvas edge.
 let pointerX = 0
 let pointerY = 0
@@ -98,9 +107,21 @@ new IntersectionObserver(([entry]) => {
   updatePlayback()
 }).observe($('.stage'))
 updatePlayback()
+for (const button of planners.children) {
+  button.onclick = () => {
+    choosePlanner(button.value)
+    const url = new URL(location.href)
+    if (planner === 'zuegig') url.searchParams.set('planner', planner)
+    else url.searchParams.delete('planner')
+    history.replaceState(history.state, '', url)
+  }
+}
+choosePlanner(planner)
 async function init() {
   const { createScene } = await import('./scene.js')
-  scene = await createScene(canvas)
+  scene = await createScene(canvas, planner)
+  // It may have changed while the model loaded.
+  scene.planner.setPlanner(planner)
   const { createTelemetry } = await import('./telemetry.js')
   telemetry = createTelemetry(telemetryEl, scene.planner)
   new ResizeObserver(([{ contentRect }]) => {
@@ -111,6 +132,7 @@ async function init() {
     poster.style.visibility = 'hidden'
     canvas.hidden = false
     toggle.hidden = false
+    planners.hidden = false
     const topGap = Math.min(24, Math.max(14, 0.03 * height))
     const armRight = poster.offsetLeft + 0.175 * height
     const rightMargin = Math.max(0.02 * width, width / 2 - 724)
@@ -136,5 +158,6 @@ async function init() {
 init().catch((error) => {
   console.warn('Showing static palletizer.', error)
   toggle.hidden = true
+  planners.hidden = true
   telemetryEl.hidden = true
 })
