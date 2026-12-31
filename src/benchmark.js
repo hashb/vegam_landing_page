@@ -2,25 +2,25 @@
 // pooled over the three UR5e paths.
 // https://demos.vegam.fyi/benchmarks/ur5e/results/apple-silicon/scaling.csv
 const runs = '300 runs in a Linux VM on Apple silicon · vegam v0.0.7'
-const thirdOrder = { toppra3: 0.9923775, zuegig: 1.3136485 }
+const thirdOrder = { toppra3: 0.620646, zuegig: 1.322961 }
 const datasets = {
   cubic: {
     label: 'cubic-spline',
     scaleNote: `${runs} · Log scale, lower is faster`,
     log: true,
-    vegam: 0.072417,
-    patched: 0.12375,
-    python: 1.1478565,
-    cpp: 0.51323,
+    vegam: 0.1671045,
+    patched: 0.2819375,
+    python: 3.042876,
+    cpp: 3.8960015,
   },
   constant: {
     label: 'constant-acceleration',
     scaleNote: `${runs} · Lower is faster`,
     log: false,
-    vegam: 0.071521,
-    patched: 0.1203335,
-    python: 1.5317115,
-    cpp: 0.2180005,
+    vegam: 0.176146,
+    patched: 0.2704165,
+    python: 3.644814,
+    cpp: 0.422896,
   },
 }
 
