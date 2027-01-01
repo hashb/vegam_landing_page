@@ -186,6 +186,11 @@ pre { overflow: auto; padding: 22px 20px; margin: 0 -20px; background: var(--pan
 #timings { padding: 22px; font-variant-numeric: tabular-nums }
 #timings figcaption { font-weight: 650; font-size: 19px; letter-spacing: -.025em }
 #timings p { margin-top: 2px }
+#performance table { width: 100%; border-collapse: collapse; padding: 22px; font-size: 14px; font-variant-numeric: tabular-nums }
+#performance caption { text-align: left; padding: 12px; color: var(--muted) }
+#performance :is(th,td) { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line) }
+#performance tr > :last-child { text-align: right; white-space: nowrap }
+#start .note { font-size: 14px; margin-top: 10px }
 #bars { margin: 18px 0 0; display: grid; gap: 14px; font-size: 14px }
 .order {
   --order: var(--vegam); display: grid; grid-template-columns: 46px minmax(0,1fr); overflow: hidden;

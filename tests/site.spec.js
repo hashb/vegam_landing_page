@@ -115,6 +115,26 @@ test('the benchmark shows the median times and speedups', async ({ page }) => {
   )
 })
 
+test('the page shows the install command and benchmark without scripts', async ({ page, browser }) => {
+  await page.goto('/')
+  const bars = await page.locator('#bars .bar').evaluateAll((rows) =>
+    rows.map((row) => [row.firstChild.textContent, row.lastChild.textContent]))
+  const context = await browser.newContext({ javaScriptEnabled: false })
+  const plain = await context.newPage()
+  await plain.goto('/')
+  await expect(plain.locator('#start code')).toHaveText('uv pip install pyvegam')
+  await expect(plain.locator('#start noscript strong')).toHaveText('cargo add vegam')
+  await expect(plain.locator('#guide')).toHaveAttribute('href', 'https://pypi.org/project/pyvegam/')
+  await expect(plain.locator('#copy')).toBeHidden()
+  await expect(plain.locator('#timings')).toBeHidden()
+  const table = plain.locator('#performance table')
+  await expect(table).toBeVisible()
+  const rows = await table.locator('tbody tr').evaluateAll((items) =>
+    items.map((row) => [row.cells[0].textContent, row.cells[2].textContent]))
+  expect(rows).toEqual(bars)
+  await context.close()
+})
+
 test('application cards link to six distinct vegam demos', async ({ page }) => {
   await page.goto('/')
   const cards = page.locator('#applications .card')

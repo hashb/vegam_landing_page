@@ -1,0 +1,24 @@
+# vegam
+
+> vegam is an open-source C++17 library with Python, Rust, and WebAssembly bindings for time-optimal path parameterization (TOPP). It computes the fastest rest-to-rest timing along a given robot path within joint velocity, acceleration, jerk, torque, and torque-rate limits, Cartesian tool limits, and custom constraints.
+
+- Install for Python with `pip install pyvegam`, then `import vegam`. The package named `vegam` on PyPI is an unrelated project.
+- Install for Rust with `cargo add vegam`.
+- vegam does not plan collision-free paths. It times a path that you already have, or plans motion through waypoints.
+- License: Apache 2.0 or MIT.
+
+## Documentation
+
+- [Documentation](https://docs.vegam.fyi/stable/): overview and all pages
+- [Getting started](https://docs.vegam.fyi/stable/getting-started.html): install vegam and plan a first trajectory in Python or C++
+- [Constraints](https://docs.vegam.fyi/stable/guide/constraints.html): joint, torque, tool, path-varying, and custom limits
+- [Porting from toppra](https://docs.vegam.fyi/stable/porting.html): drop-in compatibility layer and name mapping
+- [Python API](https://docs.vegam.fyi/stable/api/python.html)
+- [C++ API](https://docs.vegam.fyi/stable/api/cpp.html)
+
+## Related sites
+
+- [Source code](https://github.com/hashb/vegam)
+- [MoveIt 2 adapter](https://moveit.vegam.fyi/): use vegam in a MoveIt 2 planning pipeline (experimental)
+- [Benchmarks](https://demos.vegam.fyi/benchmarks/): planning times compared with TOPPRA
+- [Demos](https://demos.vegam.fyi/): palletizing, arc welding, inspection, drilling, painting, and dual-arm handling in the browser

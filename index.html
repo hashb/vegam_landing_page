@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Time-optimal path parameterization for robots with joint, tool, torque, and custom constraints up to third order. Fast. Smooth. Extensible.">
-  <title>vegam — Move Fast and Build Things</title>
+  <title>vegam: time-optimal path parameterization for robots</title>
   <script src="/theme.js"></script>
   <link rel="canonical" href="https://vegam.fyi/">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -37,6 +37,7 @@
   }
   </script>
   <link rel="stylesheet" href="./src/style.css">
+  <noscript><style>#theme, .toolbar { display: none !important }</style></noscript>
   <script type="module" src="./src/main.js"></script>
   <script defer src="https://umi.chenna.me/xyz.js" data-website-id="aea23259-b0ff-4b85-9cd6-de4565e4221b"></script>
   <script defer src="/bundle.js" data-umami-auto-track></script>
@@ -142,11 +143,26 @@
         <p>300 runs in a Linux VM on Apple silicon · vegam v0.0.7 · Lower is faster</p>
         <div id="bars"></div>
       </figure>
+      <noscript>
+        <table class="card">
+          <caption>Median compute time, 300 runs in a Linux VM on Apple silicon, vegam v0.0.7. Lower is faster.</caption>
+          <thead><tr><th scope="col">Planner</th><th scope="col">Limits jerk</th><th scope="col">Time</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">vegam TOPPRA</th><td>No</td><td>0.119 ms</td></tr>
+            <tr><th scope="row">TOPPRA C++ (patched)</th><td>No</td><td>0.208 ms</td></tr>
+            <tr><th scope="row">TOPPRA C++</th><td>No</td><td>0.282 ms</td></tr>
+            <tr><th scope="row">TOPPRA Python</th><td>No</td><td>3.365 ms</td></tr>
+            <tr><th scope="row">vegam TOPPRA3</th><td>Yes</td><td>0.515 ms</td></tr>
+            <tr><th scope="row">vegam zuegig</th><td>Yes</td><td>1.188 ms</td></tr>
+          </tbody>
+        </table>
+      </noscript>
     </section>
     <section id="start" class="split">
       <div>
         <h2>Get started</h2>
         <p>Install vegam for Python or Rust, or build the C++17 library from source. Every feature is free for commercial and personal use.</p>
+        <p class="note">The Python package is <strong>pyvegam</strong>. The package named vegam on PyPI is an unrelated project.</p>
         <a class="more" href="%VITE_DOCS%/guide/constraints.html">Constraint guide <svg><use href="#external"/></svg></a>
         <a class="more" href="%VITE_REPO%">C++ source <svg><use href="#external"/></svg></a>
       </div>
@@ -156,8 +172,9 @@
           <span id="copy-status" class="visually-hidden" aria-live="polite"></span>
           <button id="copy" aria-label="Copy code" title="Copy code"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg></button>
         </div>
-        <pre tabindex="0"><code></code></pre>
-        <a class="more" id="guide"><span></span><svg><use href="#external"/></svg></a>
+        <pre tabindex="0"><code>uv pip install pyvegam</code></pre>
+        <noscript><p class="note">For Rust, run <strong>cargo add vegam</strong>.</p></noscript>
+        <a class="more" id="guide" href="https://pypi.org/project/pyvegam/"><span>View on PyPI</span><svg><use href="#external"/></svg></a>
       </div>
     </section>
     <section class="split moveit">
